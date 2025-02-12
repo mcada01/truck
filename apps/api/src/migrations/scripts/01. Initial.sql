@@ -1,0 +1,389 @@
+-- =================================================================================
+-- Author:		<Melissa Cadavid>
+-- Create date: <20250209>
+-- Description:	<script to insert role, permissions and user>
+-- =================================================================================
+DO $$ 
+
+BEGIN --Role super admin
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_role"
+    WHERE
+        "name" = 'Super Admin'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_role"(name, description)
+VALUES
+    (
+        'Super Admin',
+        'Administra las cuentas y maestros'
+    );
+
+END;
+
+END IF;
+
+--Permissions
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Crear roles'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Crear roles',
+        'Permiso para crear un rol',
+        'create-role'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Leer roles'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Leer roles',
+        'Permiso para leer un rol',
+        'read-role'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Actualizar roles'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Actualizar roles',
+        'Permiso para actualizar un rol',
+        'update-role'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Eliminar roles'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Eliminar roles',
+        'Permiso para eliminar un rol',
+        'delete-role'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Crear usuarios'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Crear usuarios',
+        'Permiso para crear un usuario',
+        'create-user'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Leer usuarios'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Leer usuarios',
+        'Permiso para leer un usuario',
+        'read-user'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Actualizar usuarios'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Actualizar usuarios',
+        'Permiso para actualizar un usuario',
+        'update-user'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Eliminar usuarios'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Eliminar usuarios',
+        'Permiso para eliminar un usuario',
+        'delete-user'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Crear permisos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Crear permisos',
+        'Permiso para crear un permiso',
+        'create-permission'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Leer permisos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Leer permisos',
+        'Permiso para leer un permiso',
+        'read-permission'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Actualizar permisos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Actualizar permisos',
+        'Permiso para actualizar un permiso',
+        'update-permission'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Eliminar permisos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Eliminar permisos',
+        'Permiso para eliminar un permiso',
+        'delete-permission'
+    );
+
+END;
+
+END IF;
+
+---Permissions to menu
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Ver dashboard'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Ver dashboard',
+        'Permiso para ver el dashboard',
+        'see-dashboard'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Ver menu'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Ver menu',
+        'Permiso para ver el menu',
+        'see-menu'
+    );
+
+END;
+
+END IF;
+
+--Permissions role Super Admin
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permissionRole"
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permissionRole"("idPermission", "idRole")
+SELECT
+    P."idPermission",
+    (
+        SELECT
+            "idRole"
+        FROM
+            public."tbl_role"
+        WHERE
+            "name" = 'Super Admin'
+    )
+FROM
+    public."tbl_permission" P
+    LEFT OUTER JOIN public."tbl_permissionRole" PR ON P."idPermission" = PR."idPermission"
+WHERE
+    PR."idPermissionRole" IS NULL;
+
+END;
+
+END IF;
+
+--User super admin
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_user"
+) THEN BEGIN
+INSERT INTO
+    public."tbl_user"(
+        first_name, last_name, phone_number, email_address, age, purchase_parking_pass, gender, "password", username, birthdate, "createdAt", "updatedAt", "deletedAt", "idRole"
+    )
+VALUES
+    (
+        'Super',
+        'Admin',
+        2565656,
+        'superadmin@gmail.com',
+        41,
+        null,
+        'F',
+        '$2y$10$5lY/1pBKN69oKNMXczFUquFjEhSHE3IPiXjKV5B.dnQZNXBoXld3O',
+        'superadmin',
+        '1990-01-01',
+        CURRENT_TIMESTAMP,
+        CURRENT_TIMESTAMP,
+        null,
+        1
+    );
+
+END;
+
+END IF;
+
+END IF;
+
+END $$;
