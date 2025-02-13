@@ -119,13 +119,11 @@ export const userSlice = createSlice({
       state.dataErrorLoginRequest = null;
     },
     loginSuccess: (state, action: PayloadAction<User>) => {
-      debugger
       state.dataLoginRequest = action.payload;
       state.requestingLoginRequest = false;
       state.successfulLoginRequest = true;
     },
     loginFailure: (state, action: PayloadAction<string>) => {
-      debugger
       state.dataErrorLoginRequest = action.payload;
       state.errorLoginRequest = true;
       state.successfulLoginRequest = false;

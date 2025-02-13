@@ -56,7 +56,7 @@ const Login = ({navigation}) => {
               type: "danger",
               title: "❌ Incorrect credentials",
               message: dataErrorLoginRequest,
-              timeout: 5000,
+              timeout: 3000,
             })
           );
           dispatch(loginReset());

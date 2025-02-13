@@ -55,13 +55,13 @@ function AlertItem({ type, message, timeout, id, title }: AlertItemProps) {
 }
 
 const styles = StyleSheet.create({
-  success: { backgroundColor: 'green' },
-  danger: { backgroundColor: 'red' },
-  info: { backgroundColor: 'blue' },
-  warning: { backgroundColor: 'orange' },
-  content: { flexDirection: 'column', alignItems: 'center' },
-  text: { color: 'white', marginLeft: 10 },
-  bold: { fontWeight: 'bold' }
+    success: { backgroundColor: '#D4EDDA' },
+    danger: { backgroundColor: '#F8D7DA' },
+    info: { backgroundColor: '#D1ECF1' },
+    warning: { backgroundColor: '#FFF3CD' },
+    content: { flexDirection: 'column', alignItems: 'center' },
+    text: { color: '#333', marginLeft: 10 },
+    bold: { fontWeight: 'bold', color: '#333' }
 });
 
 export default AlertItem;

@@ -25,14 +25,12 @@ function AlertList() {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    top: '50%',
+    top: 100,
     left: 0,
     right: 0,
     alignItems: 'center',
-    transform: [{ translateY: -50 }],
     zIndex: 1000,
   },
 });
-
 
 export default AlertList;
