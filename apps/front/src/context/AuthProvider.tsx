@@ -1,5 +1,8 @@
 import React, { createContext, useEffect, ReactNode } from 'react';
-import Loader from '../components/Loader.tsx';
+import { useDispatch, useSelector } from 'react-redux';
+import Loader from '../components/Loader';
+import {restoreLoginRequest} from '../redux/slices/userSlice.ts';
+import {setPermissions} from '../redux/slices/authSlice.ts';
 
 export interface AuthContextProps {
 isAuthenticated: boolean;
@@ -23,6 +26,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   useEffect(() => {
     const access_token = localStorage.getItem('access_token');
+
     if (access_token) {
       dispatch(restoreLoginRequest());
     } else {

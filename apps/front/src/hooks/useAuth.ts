@@ -1,5 +1,5 @@
 import {useContext} from 'react';
-import {AuthContext, AuthContextProps} from '../context/AuthProvider.ts';
+import {AuthContext, AuthContextProps} from '../context/AuthProvider.tsx';
 
 export const useAuth = (): AuthContextProps => {
 const authContext = useContext(AuthContext);

@@ -1,15 +1,24 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-//import { useAuth } from "../hooks/useAuth.ts";
+import { useAuth } from "../hooks/useAuth.ts";
+import { logout } from "../redux/slices/authSlice.ts";
+import { useDispatch } from "react-redux";
 
 const Dashboard = ({ navigation }) => {
-//const { user } = useAuth();
+  const dispatch = useDispatch();
+  const { user } = useAuth();
+
+  const handleLogout = () => {
+    localStorage.removeItem("access_token");
+    dispatch(logout());
+    navigation.replace('Login')
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Bienvenido 🎉</Text>
-      <Text style={styles.subtitle}>Super Admin</Text>
-      <TouchableOpacity style={styles.button} onPress={() => navigation.replace('Login')}>
+      <Text style={styles.subtitle}>{user?.first_name} {user?.last_name}</Text>
+      <TouchableOpacity style={styles.button} onPress={handleLogout}>
         <Text style={styles.buttonText}>Cerrar Sesión</Text>
       </TouchableOpacity>
     </View>
