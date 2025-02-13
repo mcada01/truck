@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Exercise-React-Native",
-    "slug": "Exercise-React-Native",
+    "name": "front",
+    "slug": "front",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/front"
+  ],
+  "scripts": {
+    "start": "yarn concurrently --raw \"yarn workspace api start\" \"yarn workspace front start\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.1"
+  }
+}
