@@ -1,0 +1,46 @@
+import React, { createContext, useEffect, ReactNode } from 'react';
+import Loader from '../components/Loader.tsx';
+
+export interface AuthContextProps {
+isAuthenticated: boolean;
+user: User | null;
+permissions: string[];
+hasPermission: (requiredPermission: string) => boolean;
+}
+
+export const AuthContext = createContext<AuthContextProps>({} as AuthContextProps);
+
+interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export const AuthProvider = ({ children }: AuthProviderProps) => {
+  const dispatch = useDispatch();
+  const isAuthenticated = useSelector((state: any) => state.auth.isAuthenticated);
+  const isLoaded = useSelector((state: any) => state.auth.isLoaded);
+  const user = useSelector((state: any) => state.auth.user);
+  const permissions = useSelector((state: any) => state.auth.permissions);
+
+  useEffect(() => {
+    const access_token = localStorage.getItem('access_token');
+    if (access_token) {
+      dispatch(restoreLoginRequest());
+    } else {
+      dispatch(setPermissions([]));
+    }
+  }, []);
+
+  const hasPermission = (requiredPermission: string) => {
+    return permissions.includes(requiredPermission);
+  };
+
+  if (!isLoaded) {
+    return <Loader show={true} />;
+  }
+
+  return (
+    <AuthContext.Provider value={{ isAuthenticated, user, permissions, hasPermission }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};

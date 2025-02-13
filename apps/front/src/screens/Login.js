@@ -1,0 +1,116 @@
+import React, { useState,  useEffect } from 'react';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import Icon from 'react-native-vector-icons/FontAwesome';
+import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import { faCircleUser } from '@fortawesome/free-solid-svg-icons';
+import LinearGradient from 'react-native-web-linear-gradient';
+import { useDispatch, useSelector } from "react-redux";
+import { loginRequest, loginReset } from "../redux/slices/userSlice.ts";
+import { addAlert } from "../redux/slices/alertSlice.ts";
+
+const Login = ({navigation}) => {
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
+    const [loading, setLoading] = useState(false);
+    const [isChecked, setIsChecked] = useState(false);
+
+    const dispatch = useDispatch();
+
+    const { dataLoginRequest, errorLoginRequest, dataErrorLoginRequest } = useSelector((state) => state.users);
+
+    const handleLogin = () => {
+        setErrorMessage('');
+        if (!username.trim()) {
+            setErrorMessage('⚠️ Username is required');
+            return;
+        }
+
+        if (!password.trim()) {
+            setErrorMessage('⚠️ Password is required');
+            return;
+        }
+        const objData = {
+            username: username,
+            password: password
+        }
+        dispatch(loginRequest(objData));
+    };
+
+    useEffect(() => {
+        if (dataLoginRequest) {
+          setUsername('');
+          setPassword('');
+          setErrorMessage('');
+          setIsChecked(false);
+          dispatch(loginReset());
+          navigation.replace('Dashboard');
+        }
+      }, [dataLoginRequest]);
+
+      useEffect(() => {
+        if (errorLoginRequest) {
+          dispatch(
+            addAlert({
+              id: Date.now(),
+              type: "danger",
+              title: "❌ Incorrect credentials",
+              message: dataErrorLoginRequest,
+              timeout: 5000,
+            })
+          );
+          dispatch(loginReset());
+        }
+      }, [errorLoginRequest]);
+
+    return (
+    <LinearGradient colors={['#f8f9fa', '#c2e0f0']} style={styles.container}>
+      <FontAwesomeIcon icon={faCircleUser} size={100} style={styles.icon} color="#007bffa3" />
+      <TextInput
+        style={styles.input}
+        placeholder="Username"
+//        keyboardType="email-address"
+        value={username}
+        onChangeText={setUsername}
+        autoComplete="off"
+        autoCorrect={false}
+        spellCheck={false}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="Password"
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+        autoComplete="off"
+        autoCorrect={false}
+        spellCheck={false}
+      />
+      {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
+      <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
+          <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
+          <Text style={{ marginLeft: 20 }}>Lorem ipsum</Text>
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.button} onPress={handleLogin}>
+        <Text style={styles.buttonText}>Sign in</Text>
+      </TouchableOpacity>
+      <Text style={{ marginTop: 30 }}>Lorem ipsum</Text>
+      {loading && <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" />
+      </View>}
+    </LinearGradient>
+    )
+}
+  
+const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  icon: { fontSize: '130px', margin: 120},
+  input: { width: '100%', height: 50, borderBottomWidth: 2, borderBottomColor: '#007bffa3', paddingHorizontal: 10, marginBottom: 30, backgroundColor: 'transparent' },
+  button: { backgroundColor: '#007bffa3', padding: 15, borderRadius: 30, width: '100%', alignItems: 'center' },
+  buttonText: { color: 'white', fontSize: 16, fontWeight: 'bold' },
+  errorText: { color: 'red', marginBottom: 10, fontSize: 16, fontWeight: 'bold' },
+  loadingContainer: { ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.3)', zIndex: 9999 },
+  check: { flexDirection: 'row', alignSelf: 'flex-start', marginBottom: 50 },
+});
+
+export default Login;
