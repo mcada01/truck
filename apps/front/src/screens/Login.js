@@ -37,6 +37,10 @@ const Login = ({navigation}) => {
         dispatch(loginRequest(objData));
     };
 
+    const handleRegistry = () => {
+        navigation.replace('Register');
+    };
+
     useEffect(() => {
         if (dataLoginRequest) {
           setUsername('');
@@ -93,6 +97,9 @@ const Login = ({navigation}) => {
       </TouchableOpacity>
       <TouchableOpacity style={styles.button} onPress={handleLogin}>
         <Text style={styles.buttonText}>Sign in</Text>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={handleRegistry}>
+        <Text style={styles.buttonText}>Registry</Text>
       </TouchableOpacity>
       <Text style={{ marginTop: 30 }}>Lorem ipsum</Text>
       {loading && <View style={styles.loadingContainer}>
