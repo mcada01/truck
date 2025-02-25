@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { View, TextInput, StyleSheet, Pressable, Text } from "react-native"
 import { RadioButton } from "react-native-paper"
 import { useDispatch, useSelector } from "react-redux"
@@ -8,7 +8,6 @@ const Register = ({navigation}) => {
     const [errorMessage, setErrorMessage] = useState('');
     const [first_name, setFirst_name] = useState("");
     const [last_name, setLast_name] = useState("");
-    const [first_name, setFirst_name] = useState("");
     const [phone_number, setPhone_number] = useState("");
     const [email_address, setEmail_address] = useState("");
     const [age, setAge] = useState("");
@@ -19,7 +18,7 @@ const Register = ({navigation}) => {
 
     const dispatch = useDispatch();
 
-    const { dataCreateUserRequest, errorLoginRequest, dataErrorCreateUserRequest } = useSelector((state) => state.users);
+    const { dataCreateUserRequest, errorLoginRequest, dataErrorCreateUserRequest, errorCreateUserRequest } = useSelector((state) => state.users);
 
     async function AddUser() {
         const objData = {
@@ -31,10 +30,6 @@ const Register = ({navigation}) => {
 
     useEffect(() => {
         if (dataCreateUserRequest) {
-//          setUsername('');
-//          setPassword('');
-//          setErrorMessage('');
-//          setIsChecked(false);
           dispatch(createUserReset());
           navigation.replace('Login');
         }
@@ -96,11 +91,17 @@ const Register = ({navigation}) => {
                 style={styles.field}
                 onChangeText={setFirst_name}
                 value={first_name}
+                autoComplete="off"
+                autoCorrect={false}
+                spellCheck={false}
                 placeholder="First Name"/>
             <TextInput
                 style={styles.field}
                 onChangeText={setLast_name}
                 value={last_name}
+                autoComplete="off"
+                autoCorrect={false}
+                spellCheck={false}
                 placeholder="Last Name"/>
             <TextInput
                 style={styles.field}
@@ -115,11 +116,17 @@ const Register = ({navigation}) => {
                 style={styles.field}
                 onChangeText={setPhone_number}
                 value={phone_number}
+                autoComplete="off"
+                autoCorrect={false}
+                spellCheck={false}
                 placeholder="Phone Number"/>
             <TextInput
                 style={styles.field}
                 onChangeText={setAge}
                 value={age}
+                autoComplete="off"
+                autoCorrect={false}
+                spellCheck={false}
                 placeholder="Age"/>
             <View style={styles.radioGroup}>
                 <Text style={styles.label}>Gender:</Text>
@@ -150,11 +157,17 @@ const Register = ({navigation}) => {
                 style={styles.field}
                 onChangeText={setUsername}
                 value={username}
+                autoComplete="off"
+                autoCorrect={false}
+                spellCheck={false}
                 placeholder="Username"/>
             <TextInput
                 style={styles.field}
                 onChangeText={setBirthdate}
                 value={birthdate}
+                autoComplete="off"
+                autoCorrect={false}
+                spellCheck={false}
                 placeholder="Birthdate"/>
             <Pressable
                 style={styles.buttonSave}
