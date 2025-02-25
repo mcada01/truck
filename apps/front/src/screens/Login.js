@@ -99,9 +99,8 @@ const Login = ({navigation}) => {
         <Text style={styles.buttonText}>Sign in</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={handleRegistry}>
-        <Text style={styles.buttonText}>Registry</Text>
+        <Text style={styles.labelText}>Registry</Text>
       </TouchableOpacity>
-      <Text style={{ marginTop: 30 }}>Lorem ipsum</Text>
       {loading && <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" />
       </View>}
@@ -114,7 +113,8 @@ const styles = StyleSheet.create({
   icon: { fontSize: '130px', margin: 120},
   input: { width: '100%', height: 50, borderBottomWidth: 2, borderBottomColor: '#007bffa3', paddingHorizontal: 10, marginBottom: 30, backgroundColor: 'transparent' },
   button: { backgroundColor: '#007bffa3', padding: 15, borderRadius: 30, width: '100%', alignItems: 'center' },
-  buttonText: { color: 'white', fontSize: 16, fontWeight: 'bold' },
+  buttonText: { color: 'white', fontSize: 16, fontWeight: 600 },
+  labelText: { fontSize: 14, fontWeight: 500, marginTop: 30 },
   errorText: { color: 'red', marginBottom: 10, fontSize: 16, fontWeight: 'bold' },
   loadingContainer: { ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.3)', zIndex: 9999 },
   check: { flexDirection: 'row', alignSelf: 'flex-start', marginBottom: 50 },
