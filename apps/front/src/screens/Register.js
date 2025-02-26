@@ -1,22 +1,25 @@
 import React, { useState, useEffect } from 'react'
 import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity } from "react-native"
-import Icon from 'react-native-vector-icons/FontAwesome';
-import { RadioButton } from "react-native-paper"
+import Icon from 'react-native-vector-icons/FontAwesome'
+import { RadioButton, TextInput as PaperTextInput, Button } from "react-native-paper"
+import { DatePickerModal } from "react-native-paper-dates"
 import { useDispatch, useSelector } from "react-redux"
 import { createUserRequest, createUserReset } from "../redux/slices/userSlice.ts"
+import { addAlert } from "../redux/slices/alertSlice.ts"
 
 const Register = ({navigation}) => {
     const [errorMessage, setErrorMessage] = useState('');
     const [first_name, setFirst_name] = useState("");
     const [last_name, setLast_name] = useState("");
-    const [phone_number, setPhone_number] = useState("");
+    const [phone_number, setPhone_number] = useState(null);
     const [email_address, setEmail_address] = useState("");
-    const [age, setAge] = useState("");
+    const [age, setAge] = useState(null);
     const [gender, setGender] = useState("male");
     const [password, setPassword] = useState("");
     const [username, setUsername] = useState("");
-    const [birthdate, setBirthdate] = useState("");
+    const [birthdate, setBirthdate] = useState(null);
     const [isChecked, setIsChecked] = useState(false);
+    const [open, setOpen] = useState(false);
 
     const dispatch = useDispatch();
 
@@ -28,21 +31,31 @@ const Register = ({navigation}) => {
             password: password,
             first_name: first_name,
             last_name: last_name,
-            phone_number: phone_number,
+            phone_number: Number(phone_number),
             email_address: email_address,
-            age: age || null,
+            age: Number(age) || null,
             purchase_parking_pass: null,
             gender: gender,
             password: password,
-            birthdate: birthdate || null,
+            birthdate: new Date(birthdate) || null,
+            idRole: 1
         }
-        debugger
-//        dispatch(createUserRequest(objData));
+
+        dispatch(createUserRequest(objData));
     }
 
     useEffect(() => {
         if (dataCreateUserRequest) {
           dispatch(createUserReset());
+          dispatch(
+              addAlert({
+                id: Date.now(),
+                type: "success",
+                title: "Success",
+                message: "User created",
+                timeout: 3000,
+              })
+          );
           navigation.replace('Login');
         }
     }, [dataCreateUserRequest]);
@@ -101,6 +114,11 @@ const Register = ({navigation}) => {
 
         AddUser()
     }
+
+    const onConfirm = (params) => {
+        setOpen(false);
+        setBirthdate(params.date);
+    };
 
     return (
         <View style={styles.container}>

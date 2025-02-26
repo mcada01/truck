@@ -156,23 +156,6 @@ export class UserService extends CrudService<User> {
       const newPassword = await bcrypt.hash(password, 10);
       user = { ...user, password: newPassword };
 
-      try {
-        email_address &&
-          email_address != '' &&
-          (await this.mailService.sendMail({
-            to: email_address,
-            subject: 'Bienvenido',
-            template: 'template-mail',
-            context: {
-              content: `<p>Hola, ${username}</p>
-                    <p>Se ha creado un usuario..</p>
-                    <p>Email: ${email_address}</p>
-                    <p>Contraseña: ${password}</p>`,
-            },
-          }));
-      } catch (error) {
-        console.log('Error envío de correos:', error.message);
-      }
 
       return await this.create(user);
     }
