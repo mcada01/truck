@@ -52,7 +52,7 @@ const Register = ({navigation}) => {
                 id: Date.now(),
                 type: "success",
                 title: "Success",
-                message: "User created",
+                message: "✅ User created",
                 timeout: 3000,
               })
           );
