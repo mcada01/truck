@@ -68,44 +68,54 @@ const Login = ({navigation}) => {
       }, [errorLoginRequest]);
 
     return (
-    <LinearGradient colors={['#f8f9fa', '#c2e0f0']} style={styles.container}>
-      <FontAwesomeIcon icon={faCircleUser} size={100} style={styles.icon} color="#007bffa3" />
-      <TextInput
-        style={styles.input}
-        placeholder="Username"
-//        keyboardType="email-address"
-        value={username}
-        onChangeText={setUsername}
-        autoComplete="off"
-        autoCorrect={false}
-        spellCheck={false}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-        autoComplete="off"
-        autoCorrect={false}
-        spellCheck={false}
-      />
-      {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
-      <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
-          <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
-          <Text style={{ marginLeft: 20 }}>Lorem ipsum</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.button} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Sign in</Text>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={handleRegistry}>
-        <Text style={styles.labelText}>Registry</Text>
-      </TouchableOpacity>
-      {loading && <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" />
-      </View>}
-    </LinearGradient>
-    )
+        <LinearGradient colors={['#f8f9fa', '#c2e0f0']} style={styles.container}>
+            <FontAwesomeIcon icon={faCircleUser} size={100} style={[styles.icon]} color="#007bffa3" />
+
+            <TextInput
+                style={styles.input}
+                placeholder="Username"
+                value={username}
+                onChangeText={setUsername}
+                autoComplete="off"
+                autoCorrect={false}
+                spellCheck={false}
+            />
+
+            <TextInput
+                style={styles.input}
+                placeholder="Password"
+                secureTextEntry
+                value={password}
+                onChangeText={setPassword}
+                autoComplete="off"
+                autoCorrect={false}
+                spellCheck={false}
+            />
+
+            {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+
+            <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
+                    <Text style={{ marginLeft: 20 }}>Lorem ipsum</Text>
+                </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.button} onPress={handleLogin}>
+                <Text style={styles.buttonText}>Sign in</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={handleRegistry}>
+                <Text style={styles.labelText}>Registry</Text>
+            </TouchableOpacity>
+
+            {loading && (
+                <View style={styles.loadingContainer}>
+                    <ActivityIndicator size="large" />
+                </View>
+            )}
+        </LinearGradient>
+    );
 }
   
 const styles = StyleSheet.create({

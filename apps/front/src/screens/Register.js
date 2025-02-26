@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
-import { View, TextInput, StyleSheet, Pressable, Text } from "react-native"
+import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity } from "react-native"
+import Icon from 'react-native-vector-icons/FontAwesome';
 import { RadioButton } from "react-native-paper"
 import { useDispatch, useSelector } from "react-redux"
 import { createUserRequest, createUserReset } from "../redux/slices/userSlice.ts"
@@ -15,17 +16,28 @@ const Register = ({navigation}) => {
     const [password, setPassword] = useState("");
     const [username, setUsername] = useState("");
     const [birthdate, setBirthdate] = useState("");
+    const [isChecked, setIsChecked] = useState(false);
 
     const dispatch = useDispatch();
 
     const { dataCreateUserRequest, errorLoginRequest, dataErrorCreateUserRequest, errorCreateUserRequest } = useSelector((state) => state.users);
 
-    async function AddUser() {
+    const AddUser = () => {
         const objData = {
             username: username,
-            password: password
+            password: password,
+            first_name: first_name,
+            last_name: last_name,
+            phone_number: phone_number,
+            email_address: email_address,
+            age: age || null,
+            purchase_parking_pass: null,
+            gender: gender,
+            password: password,
+            birthdate: birthdate || null,
         }
-        dispatch(createUserRequest(objData));
+        debugger
+//        dispatch(createUserRequest(objData));
     }
 
     useEffect(() => {
@@ -82,11 +94,17 @@ const Register = ({navigation}) => {
             return;
         }
 
+        if (!isChecked) {
+            setErrorMessage('⚠️ You should accept terms and conditions');
+            return;
+        }
+
         AddUser()
     }
 
     return (
         <View style={styles.container}>
+            {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
             <TextInput
                 style={styles.field}
                 onChangeText={setFirst_name}
@@ -127,22 +145,23 @@ const Register = ({navigation}) => {
                 autoComplete="off"
                 autoCorrect={false}
                 spellCheck={false}
+                textContentType="none"
+                keyboardType="number-pad"
                 placeholder="Age"/>
             <View style={styles.radioGroup}>
-                <Text style={styles.label}>Gender:</Text>
-                <RadioButton.Item
-                  label="Male"
-                  value="male"
-                  status={gender === "male" ? "checked" : "unchecked"}
-                  onPress={() => setGender("male")}
-                />
-
-                <RadioButton.Item
-                  label="Female"
-                  value="female"
-                  status={gender === "female" ? "checked" : "unchecked"}
-                  onPress={() => setGender("female")}
-                />
+              <Text style={styles.label}>Gender:</Text>
+              <RadioButton.Group onValueChange={setGender} value={gender}>
+                <View style={styles.radioRow}>
+                  <View style={styles.radioItem}>
+                    <RadioButton value="male" />
+                    <Text>Male</Text>
+                  </View>
+                  <View style={styles.radioItem}>
+                    <RadioButton value="female" />
+                    <Text>Female</Text>
+                  </View>
+                </View>
+              </RadioButton.Group>
             </View>
             <TextInput
                 style={styles.field}
@@ -152,7 +171,8 @@ const Register = ({navigation}) => {
                 onChangeText={setPassword}
                 autoComplete="off"
                 autoCorrect={false}
-                spellCheck={false}/>
+                spellCheck={false}
+                textContentType="none"/>
             <TextInput
                 style={styles.field}
                 onChangeText={setUsername}
@@ -169,6 +189,12 @@ const Register = ({navigation}) => {
                 autoCorrect={false}
                 spellCheck={false}
                 placeholder="Birthdate"/>
+            <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
+                <View style={{ flexDirection: "row", justifyContent: "center" }}>
+                    <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
+                    <Text style={{ marginLeft: 20 }}>Agree with Terms & Conditions</Text>
+                </View>
+            </TouchableOpacity>
             <Pressable
                 style={styles.buttonSave}
                 onPress={handleSave}>
@@ -179,25 +205,28 @@ const Register = ({navigation}) => {
 }
 const styles = StyleSheet.create({
     container: {
-        margin: 30
+        margin: 30,
     },
     field: {
         marginBottom: 10,
         padding: 10,
         fontSize: 15,
-        color: "#000000",
-        backgroundColor: "#e0e0e0",
+        alignItems: 'center',
+        textAlign: 'center',
+        color: "white",
+        backgroundColor: "#007bffa3",
         borderRadius: 5
     },
     buttonSave: {
         marginVertical: 30,
         alignItems: 'center',
-        justifyContent: 'center',
         paddingVertical: 12,
         paddingHorizontal: 32,
-        borderRadius: 4,
+        borderRadius: 10,
         elevation: 3,
-        backgroundColor: '#1ecfea',
+        backgroundColor: '#0064ff',
+        width: 'auto',
+        alignSelf: 'center',
     },
     textButton: {
         fontSize: 16,
@@ -206,8 +235,20 @@ const styles = StyleSheet.create({
         letterSpacing: 0.25,
         color: 'white',
     },
-    radioGroup: { flexDirection: "row", gap: 10 },
+    radioGroup: { flexDirection: "row", gap: 20, alignItems: "center" },
+    radioRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginLeft: 10,
+    },
+    radioItem: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginRight: 20,
+    },
     label: { fontSize: 15, fontWeight: "bold" },
+    errorText: { color: 'red', marginBottom: 10, fontSize: 16, fontWeight: 'bold' },
+    check: { width: 'auto', justifyContent: 'center', marginVertical: 20 },
 });
 
 export default Register
