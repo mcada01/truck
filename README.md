@@ -5,7 +5,7 @@ Monorepo using Concurrently, NestJS, and Expo to build and manage backend and fr
 ## Installation
 
 1. Clone the repository.
-2. Install the dependencies by running the following command:
+2. Install the dependencies by running the following command in each project (api, front):
 
 ```bash
 yarn config set workspaces-experimental true
@@ -16,17 +16,17 @@ yarn install
 
 ### Development
 
-To start the development server, run the following command:
+To start the development server, run the following command in the root:
 
 ```bash
 npx concurrently --raw "yarn workspace api start" "yarn workspace front start"
 
-or to run projects by separate:
+This will use Concurrently to run the development environment.
+
+or to run projects by separate by project:
 npx expo start -c    -----------------------to frontend
 npm run start        -----------------------to backend
 ```
-
-This will use Turbo to run the development environment.
 
 ### Build
 
