@@ -161,4 +161,19 @@ export class UserService extends CrudService<User> {
     }
   }
 
+  async sendMailExample(): Promise<any> {
+    return await this.mailService.sendMailTests({
+        to: 'mcada0183@gmail.com',
+        subject: 'Recuperación de contraseña',
+        template: 'template-mail',
+        context: {
+          content: `
+            <h3>Hola Meli</h3>
+            <p>Holaaaaaaaaaaaa.</p>
+            <p>Ejemplo envío de correos</p>
+          `,
+        },
+      });
+  }
+
 }

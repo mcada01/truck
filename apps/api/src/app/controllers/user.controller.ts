@@ -103,6 +103,8 @@ export class UserController {
     return res.status(HttpStatus.NOT_FOUND).json({ message: 'User does not exist' });
   }
 
+
+
   /**
    *
    * @returns {User{}} Returns a new user
@@ -135,6 +137,25 @@ export class UserController {
       const user = await this._service.createUser(createUserDto);
       return res.status(HttpStatus.OK).json(user);
     } catch (error) {return res.status(HttpStatus.CONFLICT).json({ message: error.message });}
+  }
+
+  @Post('/sendMail')
+  public async postMail(@Response() res) {
+    try {
+      const response = await this._service.sendMailExample();
+      console.log('result:', response)
+      return res.status(HttpStatus.OK).json({
+        success: true,
+        message: 'Correo enviado correctamente',
+        data: response,
+      });
+    } catch (error) {
+      return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+        success: false,
+        message: 'Error enviando el correo',
+        error: error.message,
+      });
+    }
   }
 
   /**
@@ -203,4 +224,6 @@ export class UserController {
     if (user) return res.status(HttpStatus.OK).json(user);
     return res.status(HttpStatus.NOT_FOUND).json({ message: 'User does not exist' });
   }
+
+
 }

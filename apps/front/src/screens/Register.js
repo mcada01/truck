@@ -4,6 +4,7 @@ import Icon from 'react-native-vector-icons/FontAwesome'
 import { RadioButton, TextInput as PaperTextInput, Button } from "react-native-paper"
 import { DatePickerModal } from "react-native-paper-dates"
 import { useDispatch, useSelector } from "react-redux"
+import LinearGradient from 'react-native-web-linear-gradient';
 import { createUserRequest, createUserReset } from "../redux/slices/userSlice.ts"
 import { addAlert } from "../redux/slices/alertSlice.ts"
 
@@ -15,11 +16,13 @@ const Register = ({navigation}) => {
     const [email_address, setEmail_address] = useState("");
     const [age, setAge] = useState(null);
     const [gender, setGender] = useState("male");
-    const [password, setPassword] = useState("");
-    const [username, setUsername] = useState("");
-    const [birthdate, setBirthdate] = useState(null);
+    const [password2, setPassword2] = useState("");
+    const [username2, setUsername2] = useState("");
     const [isChecked, setIsChecked] = useState(false);
     const [open, setOpen] = useState(false);
+    const [day, setDay] = useState(null);
+    const [month, setMonth] = useState(null);
+    const [year, setYear] = useState(null);
 
     const dispatch = useDispatch();
 
@@ -27,8 +30,8 @@ const Register = ({navigation}) => {
 
     const AddUser = () => {
         const objData = {
-            username: username,
-            password: password,
+            username: username2,
+            password: password2,
             first_name: first_name,
             last_name: last_name,
             phone_number: Number(phone_number),
@@ -37,7 +40,7 @@ const Register = ({navigation}) => {
             purchase_parking_pass: null,
             gender: gender,
             password: password,
-            birthdate: new Date(birthdate) || null,
+            birthdate: year && month && day ? `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}` : null,
             idRole: 1
         }
 
@@ -75,34 +78,43 @@ const Register = ({navigation}) => {
         }
     }, [errorCreateUserRequest]);
 
+    const validateDate = (date) => {
+        const dateObj = new Date(date);
+        return dateObj instanceof Date &&
+             !isNaN(dateObj) &&
+             dateObj.getDate() === Number(day) - 1 &&
+             dateObj.getMonth() === Number(month) - 1 &&
+             dateObj.getFullYear() === Number(year);
+    }
+
     const handleSave = () => {
         setErrorMessage('');
-        if (!first_name.trim()) {
+        if (!first_name?.trim()) {
             setErrorMessage('⚠️ First name is required');
             return;
         }
 
-        if (!last_name.trim()) {
+        if (!last_name?.trim()) {
             setErrorMessage('⚠️ Last name is required');
             return;
         }
 
-        if (!phone_number.trim()) {
+        if (!phone_number?.trim()) {
             setErrorMessage('⚠️ Phone number is required');
             return;
         }
 
-        if (!email_address.trim()) {
+        if (!email_address?.trim()) {
             setErrorMessage('⚠️ Email is required');
             return;
         }
 
-        if (!password.trim()) {
+        if (!password2?.trim()) {
             setErrorMessage('⚠️ Password is required');
             return;
         }
 
-        if (!username.trim()) {
+        if (!username2?.trim()) {
             setErrorMessage('⚠️ Username is required');
             return;
         }
@@ -112,7 +124,15 @@ const Register = ({navigation}) => {
             return;
         }
 
-        AddUser()
+        if (day && month && year) {
+            const isValid = validateDate(`${year}-${Number(month.padStart(2, "0") - 1)}-${day.padStart(2, "0")}`)
+            if (!isValid) {
+                setErrorMessage('⚠️ Birthdate is an invalid date');
+                return;
+            }
+        }
+
+//        AddUser()
     }
 
     const onConfirm = (params) => {
@@ -120,8 +140,29 @@ const Register = ({navigation}) => {
         setBirthdate(params.date);
     };
 
+    const handleInputChange = (value, setter, maxLength, type) => {
+        if (/^\d*$/.test(value) && value.length <= maxLength) {
+          setter(value);
+
+          if (type === "day" && (parseInt(value, 10) < 1 || parseInt(value, 10) > 31)) {
+            setErrorMessage("Invalid day (between 1 and 31)");
+          } else if (type === "month" && (parseInt(value, 10) < 1 || parseInt(value, 10) > 12)) {
+            setErrorMessage("Invalid month (between 1 and 12)");
+          } else if (type === "year" && (value.length === 4 && (parseInt(value, 10) < 1900 || parseInt(value, 10) > new Date().getFullYear()))) {
+            setErrorMessage("Invalid year");
+          } else {
+            setErrorMessage("");
+          }
+        }
+    };
+
+    const validateEmail = (email) => {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email);
+    };
+
     return (
-        <View style={styles.container}>
+        <LinearGradient colors={['#f8f9fa', '#c2e0f0']} style={styles.container}>
             {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
             <TextInput
                 style={styles.field}
@@ -130,7 +171,8 @@ const Register = ({navigation}) => {
                 autoComplete="off"
                 autoCorrect={false}
                 spellCheck={false}
-                placeholder="First Name"/>
+                placeholder="First Name"
+                placeholderTextColor="white"/>
             <TextInput
                 style={styles.field}
                 onChangeText={setLast_name}
@@ -138,34 +180,53 @@ const Register = ({navigation}) => {
                 autoComplete="off"
                 autoCorrect={false}
                 spellCheck={false}
-                placeholder="Last Name"/>
+                placeholder="Last Name"
+                placeholderTextColor="white"/>
             <TextInput
                 style={styles.field}
                 keyboardType="email-address"
-                onChangeText={setEmail_address}
+                onChangeText={(text) => {
+                      setEmail_address(text);
+                      if (!validateEmail(text)) {
+                        setErrorMessage("⚠️ Invalid email format");
+                      } else {
+                        setErrorMessage("");
+                      }
+                    }}
                 value={email_address}
                 autoComplete="off"
                 autoCorrect={false}
                 spellCheck={false}
-                placeholder="E-Mail"/>
+                placeholder="E-Mail"
+                placeholderTextColor="white"/>
             <TextInput
                 style={styles.field}
-                onChangeText={setPhone_number}
+                onChangeText={(text) => {
+                  const numericValue = text.replace(/[^0-9]/g, '');
+                  setPhone_number(numericValue);
+                }}
                 value={phone_number}
                 autoComplete="off"
                 autoCorrect={false}
                 spellCheck={false}
-                placeholder="Phone Number"/>
+                textContentType="none"
+                keyboardType="number-pad"
+                placeholder="Phone Number"
+                placeholderTextColor="white"/>
             <TextInput
                 style={styles.field}
-                onChangeText={setAge}
+                onChangeText={(text) => {
+                    const numericValue = text.replace(/[^0-9]/g, '');
+                    setAge(numericValue);
+                  }}
                 value={age}
                 autoComplete="off"
                 autoCorrect={false}
                 spellCheck={false}
                 textContentType="none"
                 keyboardType="number-pad"
-                placeholder="Age"/>
+                placeholder="Age"
+                placeholderTextColor="white"/>
             <View style={styles.radioGroup}>
               <Text style={styles.label}>Gender:</Text>
               <RadioButton.Group onValueChange={setGender} value={gender}>
@@ -185,28 +246,52 @@ const Register = ({navigation}) => {
                 style={styles.field}
                 placeholder="Password"
                 secureTextEntry
-                value={password}
-                onChangeText={setPassword}
+                value={password2}
+                onChangeText={setPassword2}
                 autoComplete="off"
                 autoCorrect={false}
                 spellCheck={false}
-                textContentType="none"/>
+                textContentType="none"
+                placeholderTextColor="white"/>
             <TextInput
                 style={styles.field}
-                onChangeText={setUsername}
-                value={username}
+                onChangeText={setUsername2}
+                value={username2}
                 autoComplete="off"
                 autoCorrect={false}
                 spellCheck={false}
-                placeholder="Username"/>
-            <TextInput
-                style={styles.field}
-                onChangeText={setBirthdate}
-                value={birthdate}
-                autoComplete="off"
-                autoCorrect={false}
-                spellCheck={false}
-                placeholder="Birthdate"/>
+                placeholder="Username"
+                placeholderTextColor="white"/>
+            <View style={styles.radioGroup}>
+              <Text style={styles.label}>Birthdate:</Text>
+              <TextInput
+                      style={[styles.input, styles.day]}
+                      value={day}
+                      onChangeText={(value) => handleInputChange(value, setDay, 2)}
+                      placeholder="DD"
+                      keyboardType="numeric"
+                      maxLength={2}
+                      placeholderTextColor="white"
+              />
+              <TextInput
+                      style={[styles.input, styles.month]}
+                      value={month}
+                      onChangeText={(value) => handleInputChange(value, setMonth, 2)}
+                      placeholder="MM"
+                      keyboardType="numeric"
+                      maxLength={2}
+                      placeholderTextColor="white"
+              />
+              <TextInput
+                      style={[styles.input, styles.year]}
+                      value={year}
+                      onChangeText={(value) => handleInputChange(value, setYear, 4)}
+                      placeholder="YYYY"
+                      keyboardType="numeric"
+                      maxLength={4}
+                      placeholderTextColor="white"
+              />
+            </View>
             <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
                 <View style={{ flexDirection: "row", justifyContent: "center" }}>
                     <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
@@ -218,12 +303,12 @@ const Register = ({navigation}) => {
                 onPress={handleSave}>
                 <Text style={styles.textButton}>Create account</Text>
             </Pressable>
-        </View>
+        </LinearGradient>
     )
 }
 const styles = StyleSheet.create({
     container: {
-        margin: 30,
+        flex: 1, justifyContent: 'center', padding: 30
     },
     field: {
         marginBottom: 10,
@@ -253,7 +338,7 @@ const styles = StyleSheet.create({
         letterSpacing: 0.25,
         color: 'white',
     },
-    radioGroup: { flexDirection: "row", gap: 20, alignItems: "center" },
+    radioGroup: { flexDirection: "row", gap: 10, alignItems: "center" },
     radioRow: {
         flexDirection: "row",
         alignItems: "center",
@@ -267,6 +352,18 @@ const styles = StyleSheet.create({
     label: { fontSize: 15, fontWeight: "bold" },
     errorText: { color: 'red', marginBottom: 10, fontSize: 16, fontWeight: 'bold' },
     check: { width: 'auto', justifyContent: 'center', marginVertical: 20 },
+    input: {
+        textAlign: "center",
+        fontSize: 16,
+        color: "white",
+        backgroundColor: "#007bffa3",
+        borderRadius: 5,
+        padding: 10,
+        marginHorizontal: 5,
+    },
+    day: { width: 50 },
+    month: { width: 50 },
+    year: { width: 70 },
 });
 
 export default Register
