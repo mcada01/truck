@@ -52,7 +52,7 @@ const Login = ({navigation}) => {
         }
       }, [dataLoginRequest]);
 
-      useEffect(() => {
+    useEffect(() => {
         if (errorLoginRequest) {
           dispatch(
             addAlert({
@@ -65,7 +65,7 @@ const Login = ({navigation}) => {
           );
           dispatch(loginReset());
         }
-      }, [errorLoginRequest]);
+    }, [errorLoginRequest]);
 
     return (
         <LinearGradient colors={['#f8f9fa', '#c2e0f0']} style={styles.container}>
