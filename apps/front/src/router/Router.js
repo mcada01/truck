@@ -38,13 +38,12 @@ const Router = () => {
     <NavigationContainer>
       <Stack.Navigator
         initialRouteName="Login"
-        screenOptions={({ route }) => ({
-            headerTintColor: "#ffffff",
-            headerTitleStyle: { fontWeight: "600" },
-            headerBackground: () => <CurvedHeader />,
-            headerStyle: { height: 80 },
-//            headerShown: route.name !== "Login",
-          })}
+//        screenOptions={() => ({
+//            headerTintColor: "#ffffff",
+//            headerTitleStyle: { fontWeight: "600" },
+//            headerBackground: () => <CurvedHeader />,
+//            headerStyle: { height: 80 },
+//          })}
       >
         <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
         <Stack.Screen

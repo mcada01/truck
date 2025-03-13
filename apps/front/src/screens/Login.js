@@ -1,12 +1,14 @@
 import React, { useState,  useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Dimensions } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faCircleUser } from '@fortawesome/free-solid-svg-icons';
-import LinearGradient from 'react-native-web-linear-gradient';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useDispatch, useSelector } from "react-redux";
 import { loginRequest, loginReset } from "../redux/slices/userSlice.ts";
 import { addAlert } from "../redux/slices/alertSlice.ts";
+
+const { width, height } = Dimensions.get('window');
 
 const Login = ({navigation}) => {
     const [username, setUsername] = useState('');
@@ -68,66 +70,96 @@ const Login = ({navigation}) => {
     }, [errorLoginRequest]);
 
     return (
-        <LinearGradient colors={['#f8f9fa', '#c2e0f0']} style={styles.container}>
-            <FontAwesomeIcon icon={faCircleUser} size={100} style={[styles.icon]} color="#007bffa3" />
+            <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>
+                <FontAwesomeIcon icon={faCircleUser} size={100} style={[styles.icon]} color="#007bffa3" />
 
-            <TextInput
-                style={styles.input}
-                placeholder="Username"
-                value={username}
-                onChangeText={setUsername}
-                autoComplete="off"
-                autoCorrect={false}
-                spellCheck={false}
-            />
+                <TextInput
+                    style={styles.input}
+                    placeholder="Username"
+                    value={username}
+                    onChangeText={setUsername}
+                    autoComplete="off"
+                    autoCorrect={false}
+                    spellCheck={false}
+                />
 
-            <TextInput
-                style={styles.input}
-                placeholder="Password"
-                secureTextEntry
-                value={password}
-                onChangeText={setPassword}
-                autoComplete="off"
-                autoCorrect={false}
-                spellCheck={false}
-            />
+                <TextInput
+                    style={styles.input}
+                    placeholder="Password"
+                    secureTextEntry
+                    value={password}
+                    onChangeText={setPassword}
+                    autoComplete="off"
+                    autoCorrect={false}
+                    spellCheck={false}
+                />
 
-            {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+                {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
 
-            <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                    <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
-                    <Text style={{ marginLeft: 20 }}>Lorem ipsum</Text>
-                </View>
-            </TouchableOpacity>
+                <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                        <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
+                        <Text style={{ marginLeft: 20 }}>Lorem ipsum</Text>
+                    </View>
+                </TouchableOpacity>
 
-            <TouchableOpacity style={styles.button} onPress={handleLogin}>
-                <Text style={styles.buttonText}>Sign in</Text>
-            </TouchableOpacity>
+                <TouchableOpacity style={styles.button} onPress={handleLogin}>
+                    <Text style={styles.buttonText}>Sign in</Text>
+                </TouchableOpacity>
 
-            <TouchableOpacity onPress={handleRegistry}>
-                <Text style={styles.labelText}>Registry</Text>
-            </TouchableOpacity>
+                <TouchableOpacity onPress={handleRegistry}>
+                    <Text style={styles.labelText}>Registry</Text>
+                </TouchableOpacity>
 
-            {loading && (
-                <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" />
-                </View>
-            )}
-        </LinearGradient>
-    );
-}
-  
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  icon: { fontSize: '130px', margin: 120},
-  input: { width: '100%', height: 50, borderBottomWidth: 2, borderBottomColor: '#007bffa3', paddingHorizontal: 10, marginBottom: 30, backgroundColor: 'transparent' },
-  button: { backgroundColor: '#007bffa3', padding: 15, borderRadius: 30, width: '100%', alignItems: 'center' },
-  buttonText: { color: 'white', fontSize: 16, fontWeight: 600 },
-  labelText: { fontSize: 14, fontWeight: 500, marginTop: 30 },
-  errorText: { color: 'red', marginBottom: 10, fontSize: 16, fontWeight: 'bold' },
-  loadingContainer: { ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(0,0,0,0.3)', zIndex: 9999 },
-  check: { flexDirection: 'row', alignSelf: 'flex-start', marginBottom: 50 },
-});
+                {loading && (
+                    <View style={styles.loadingContainer}>
+                        <ActivityIndicator size="large" />
+                    </View>
+                )}
+            </LinearGradient>
+        );
+    };
+
+    const styles = StyleSheet.create({
+      container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 20
+      },
+      icon: {
+        fontSize: width * 0.3,
+        marginBottom: height * 0.02,
+      },
+      input: {
+        width: "100%",
+        height: 50,
+        borderBottomWidth: 2,
+        borderBottomColor: "#007bffa3",
+        paddingHorizontal: 10,
+        marginBottom: 20,
+        backgroundColor: "transparent"
+      },
+      button: {
+        backgroundColor: "#007bff",
+        paddingVertical: 15,
+        borderRadius: 10,
+        alignItems: "center",
+        width: "100%",
+        marginVertical: 10
+      },
+      labelText: {
+        fontSize: 16,
+        fontWeight: "600",
+        color: "#007bff",
+        textAlign: "center",
+        marginTop: height * 0.02,
+      },
+      check: {
+        flexDirection: "row",
+        alignSelf: 'flex-start',
+        marginBottom: 15
+      },
+    });
 
 export default Login;
