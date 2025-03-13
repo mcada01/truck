@@ -14,17 +14,6 @@ import Register from '../screens/Register';
 
 const Stack = createNativeStackNavigator();
 
-const CurvedHeader = () => (
-  <View style={{ backgroundColor: "#f8f9fa" }}>
-    <Svg height="100" width="100%" viewBox="0 0 1440 320">
-      <Path
-        fill="#0064ff"
-        d="M0,256L60,266.7C120,277,240,299,360,272C480,245,600,171,720,149.3C840,128,960,160,1080,192C1200,224,1320,256,1380,272L1440,288L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z"
-      />
-    </Svg>
-  </View>
-);
-
 const Router = () => {
   const dispatch = useDispatch();
 
@@ -36,15 +25,7 @@ const Router = () => {
 
   return (
     <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="Login"
-//        screenOptions={() => ({
-//            headerTintColor: "#ffffff",
-//            headerTitleStyle: { fontWeight: "600" },
-//            headerBackground: () => <CurvedHeader />,
-//            headerStyle: { height: 80 },
-//          })}
-      >
+      <Stack.Navigator initialRouteName="Login">
         <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
         <Stack.Screen
           name="Dashboard"
@@ -58,18 +39,7 @@ const Router = () => {
             ),
           })}
         />
-        <Stack.Screen
-          name="Register"
-          component={Register}
-          options={({ navigation }) => ({
-            title: 'Register',
-            headerRight: () => (
-              <TouchableOpacity onPress={() => navigation.navigate('Login')} style={{ marginRight: 15 }}>
-                <FontAwesomeIcon icon={faCircleXmark} size={24} color="white" />
-              </TouchableOpacity>
-            ),
-          })}
-        />
+        <Stack.Screen name="Register" component={Register} options={{ headerShown: false }}/>
       </Stack.Navigator>
     </NavigationContainer>
   );
