@@ -43,6 +43,10 @@ const Login = ({navigation}) => {
         navigation.replace('Register');
     };
 
+    const handleForgotPassword = () => {
+        navigation.replace('ForgotPassword');
+    }
+
     useEffect(() => {
         if (dataLoginRequest) {
           setUsername('');
@@ -99,7 +103,7 @@ const Login = ({navigation}) => {
                 <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
                     <View style={{ flexDirection: "row", alignItems: "center" }}>
                         <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
-                        <Text style={{ marginLeft: 20 }}>Lorem ipsum</Text>
+                        <Text style={{ marginLeft: 20 }}>Accept Terms and Conditions</Text>
                     </View>
                 </TouchableOpacity>
 
@@ -107,8 +111,15 @@ const Login = ({navigation}) => {
                     <Text style={styles.buttonText}>Sign in</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity onPress={handleRegistry}>
-                    <Text style={styles.labelText}>Registry</Text>
+                <View style={{flexDirection: "row", marginTop: height * 0.02, alignItems: "center", gap: 8}}>
+                    <Text>Don´t have an account?</Text>
+                    <TouchableOpacity onPress={handleRegistry}>
+                        <Text style={styles.labelText}>Sign up</Text>
+                    </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity onPress={handleForgotPassword} style={{marginTop: height * 0.02, alignItems: "center"}}>
+                    <Text style={{textDecoration: 'underline'}}>Forgot your password?</Text>
                 </TouchableOpacity>
 
                 {loading && (
@@ -148,12 +159,12 @@ const Login = ({navigation}) => {
         width: "100%",
         marginVertical: 10
       },
+      buttonText: { color: 'white', fontSize: 16, fontWeight: 600 },
       labelText: {
         fontSize: 16,
         fontWeight: "600",
         color: "#007bff",
         textAlign: "center",
-        marginTop: height * 0.02,
       },
       check: {
         flexDirection: "row",

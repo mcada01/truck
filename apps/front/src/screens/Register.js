@@ -4,12 +4,13 @@ import Icon from 'react-native-vector-icons/FontAwesome'
 import { RadioButton, TextInput as PaperTextInput, Button } from "react-native-paper"
 import { DatePickerModal } from "react-native-paper-dates"
 import { useDispatch, useSelector } from "react-redux"
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path } from 'react-native-svg'
 import { faCircleXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
 import { createUserRequest, createUserReset } from "../redux/slices/userSlice.ts"
 import { addAlert } from "../redux/slices/alertSlice.ts"
+import HeaderWave from '../components/HeaderWave'
 
 const Register = ({navigation}) => {
     const [errorMessage, setErrorMessage] = useState('');
@@ -42,7 +43,6 @@ const Register = ({navigation}) => {
             age: Number(age) || null,
             purchase_parking_pass: null,
             gender: gender,
-            password: password,
             birthdate: year && month && day ? `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}` : null,
             idRole: 1
         }
@@ -82,16 +82,14 @@ const Register = ({navigation}) => {
     }, [errorCreateUserRequest]);
 
     const validateDate = (date) => {
-        const dateObj = new Date(date);
-        console.log('obj dia: ', dateObj.getDate())
-        console.log('obj mes: ', dateObj.getMonth())
-        console.log('obj año: ', dateObj.getFullYear())
+        const dateObj = new Date(`${date}T00:00:00`);
+
         return dateObj instanceof Date &&
-             !isNaN(dateObj) &&
-             dateObj.getDate() === Number(day) - 1 &&
-             dateObj.getMonth() === Number(month) - 1 &&
-             dateObj.getFullYear() === Number(year);
-    }
+               !isNaN(dateObj) &&
+               dateObj.getDate() === Number(day) &&
+               dateObj.getMonth() + 1 === Number(month) &&
+               dateObj.getFullYear() === Number(year);
+    };
 
     const handleSave = () => {
         setErrorMessage('');
@@ -131,17 +129,15 @@ const Register = ({navigation}) => {
         }
 
         if (day && month && year) {
-            console.log('day:', day)
-            console.log('month:', month)
-            console.log('year:', year)
-            const isValid = validateDate(`${year}-${Number(month.padStart(2, "0") - 1)}-${day.padStart(2, "0")}`)
+            const isValid = validateDate(`${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`);
+
             if (!isValid) {
                 setErrorMessage('⚠️ Birthdate is an invalid date');
                 return;
             }
         }
 
-//        AddUser()
+        AddUser()
     }
 
     const onConfirm = (params) => {
@@ -172,21 +168,7 @@ const Register = ({navigation}) => {
 
     return (
         <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>
-            <View style={styles.curveContainer}>
-                    <Svg height="100" width="100%" viewBox="0 0 1440 320" style={styles.curve}>
-                        <Path
-                            fill="#0064ff"
-                            d="M0,256L60,266.7C120,277,240,299,360,272C480,245,600,171,720,149.3C840,128,960,160,1080,192C1200,224,1320,256,1380,272L1440,288L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z"
-                        />
-                    </Svg>
-
-                    <View style={styles.header}>
-                        <Text style={styles.headerText}>Register form</Text>
-                        <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-                            <FontAwesomeIcon icon={faCircleXmark} size={24} color="white" />
-                        </TouchableOpacity>
-                    </View>
-            </View>
+            <HeaderWave title="Register form" handleOnClick={() => navigation.navigate('Login')} buttonCloseIcon waveColor="#0064ff"/>
             {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
             <View style={{marginHorizontal: 20, width: '80%'}}>
                 <TextInput
@@ -336,33 +318,6 @@ const Register = ({navigation}) => {
 const styles = StyleSheet.create({
     container: {
         flex: 1, justifyContent: 'flex-end', alignItems: 'center'
-    },
-    curveContainer: {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-    },
-    curve: {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-    },
-    header: {
-        width: '100%',
-        flexDirection: "row",
-        paddingHorizontal: 20,
-        justifyContent: "space-between",
-        position: "absolute",
-        top: 25,
-        right: 0,
-        zIndex: 2000,
-    },
-    headerText: {
-        color: 'white',
-        fontSize: 16,
-        fontWeight: '600',
     },
     field: {
         marginBottom: 10,
