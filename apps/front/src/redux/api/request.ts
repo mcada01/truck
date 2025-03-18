@@ -1,17 +1,23 @@
 import axios, {AxiosInstance} from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { REACT_APP_API_BASE_URL } from '@env';
 
 const axiosInstance: AxiosInstance = axios.create({
-  baseURL: 'http://localhost:3000/api/v1',
+  baseURL: REACT_APP_API_BASE_URL,
   headers: {
     'Content-Type': 'application/json'
   }
 });
 
-axiosInstance.interceptors.request.use(
-  (config) => {
-    const accessToken = localStorage.getItem('access_token');
-    if (accessToken) {
-      config.headers['Authorization'] = `Bearer ${accessToken}`;
+  axiosInstance.interceptors.request.use(
+  async (config) => {
+    try {
+      const accessToken = await AsyncStorage.getItem('access_token');
+      if (accessToken) {
+        config.headers['Authorization'] = `Bearer ${accessToken}`;
+      }
+    } catch (error) {
+      console.error('Error al obtener el token:', error);
     }
     return config;
   },

@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import Loader from '../components/Loader';
 import {restoreLoginRequest} from '../redux/slices/userSlice.ts';
 import {setPermissions} from '../redux/slices/authSlice.ts';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface AuthContextProps {
 isAuthenticated: boolean;
@@ -25,7 +26,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const permissions = useSelector((state: any) => state.auth.permissions);
 
   useEffect(() => {
-    const access_token = localStorage.getItem('access_token');
+    const access_token = AsyncStorage.getItem('access_token');
 
     if (access_token) {
       dispatch(restoreLoginRequest());

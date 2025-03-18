@@ -47,6 +47,7 @@ import {
   updateUserSuccess,
 } from "../slices/userSlice.ts";
 import { setPermissions, setUser } from "../slices/authSlice.ts";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function* loginSaga(action: PayloadAction<Login>): Generator<any, void, any> {
   try {
@@ -64,7 +65,7 @@ function* loginSaga(action: PayloadAction<Login>): Generator<any, void, any> {
       });
 
     if (permissions.length > 0 && permissions.includes("see-dashboard")) {
-      localStorage.setItem("access_token", payload.accessToken);
+      AsyncStorage.setItem("access_token", payload.accessToken);
       yield put(setUser(user));
       yield put(setPermissions(permissions));
       yield put(loginSuccess(user));

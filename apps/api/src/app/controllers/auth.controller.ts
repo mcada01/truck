@@ -1,17 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  HttpStatus,
-  Inject,
-  Param,
-  Patch,
-  Post,
-  Query,
-  Request,
-  Response,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Inject, Param, Patch, Post, Query, Request, Response, UseGuards } from '@nestjs/common';
 import { AuthService } from 'src/domain/services/auth.service';
 import { RecoverPasswordDto } from 'src/domain/dto/recover-password.dto';
 import { LoginDto } from 'src/domain/dto/login.dto';
@@ -33,6 +20,28 @@ export class AuthController {
     @Inject('UserRepository')
     private readonly userRepository: typeof User,
   ) {}
+
+  @UseGuards(JwtAuthGuard)
+  @Get('/validate-token')
+  @ApiOperation({ summary: 'Validate token' })
+  @ApiResponse({ status: 200, description: 'Valid token' })
+  @ApiResponse({ status: 401, description: 'Invalid or expired token' })
+  public async validateToken(@Request() req) {
+    try {
+      const user = await this.userRepository.findOne({
+        where: { idUser: req.user.idUser, username: req.user.username },
+      });
+
+      if (!user) {
+        return { statusCode: HttpStatus.UNAUTHORIZED, message: 'Token inválido' };
+      }
+
+      return { statusCode: HttpStatus.OK, user };
+    } catch (error) {
+        console.log(error.message)
+      return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR, message: 'Error interno del servidor' };
+    }
+  }
 
   /**
    *
