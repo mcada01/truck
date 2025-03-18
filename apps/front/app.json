@@ -17,7 +17,11 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mcada01.front",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "usesCleartextTraffic": true,
