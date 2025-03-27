@@ -137,7 +137,7 @@ console.log('User:', checkUser);
         Hola ${fullName} <br> <br>
         Recientemente se solicitó cambiar la contraseña de su cuenta. <br> <br>
         Si solicitó este cambio de contraseña, haga clic en el siguiente enlace para establecer una nueva contraseña: <br>
-        <a href="${process.env.APP_WEB}/recover-password/${newPasswordToken}">
+        <a href="${process.env.APP_WEB}/recoverPassword/${newPasswordToken}">
           Presione aquí para cambiar su contraseña
         </a>
         `,
@@ -152,7 +152,7 @@ console.log('User:', checkUser);
           Hola ${fullName} <br> <br>
           Recientemente se solicitó cambiar la contraseña de su cuenta. <br> <br>
           Si solicitó este cambio de contraseña, haga clic en el siguiente enlace para establecer una nueva contraseña: <br>
-          <a href="${process.env.APP_WEB}/recover-password/${newPasswordToken}">
+          <a href="${process.env.APP_WEB}/recoverPassword/${newPasswordToken}">
             Presione aquí para cambiar su contraseña
           </a>
           `,

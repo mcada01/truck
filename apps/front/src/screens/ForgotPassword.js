@@ -6,9 +6,11 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { useDispatch, useSelector } from "react-redux"
 import { forgotPasswordRequest, forgotPasswordReset } from "../redux/slices/userSlice.ts"
 import { addAlert } from "../redux/slices/alertSlice.ts"
+import {validateEmail} from "../utils/functions"
 
 const ForgotPassword = ({ navigation }) => {
   const [email_address, setEmail_address] = useState("");
+  const [errorMessage, setErrorMessage] = useState('');
   const dispatch = useDispatch();
 
   const { dataForgotPasswordRequest, errorForgotPasswordRequest, dataErrorForgotPasswordRequest } = useSelector((state) => state.users);
@@ -72,10 +74,10 @@ const ForgotPassword = ({ navigation }) => {
             placeholder="E-Mail"
             placeholderTextColor="white"/>
         <Pressable
-                            style={styles.buttonSave}
-                            onPress={handleSave}>
-                            <Text style={styles.textButton}>Send</Text>
-                        </Pressable>
+            style={styles.buttonSave}
+            onPress={handleSave}>
+            <Text style={styles.textButton}>Send</Text>
+        </Pressable>
       </View>
     </LinearGradient>
   );

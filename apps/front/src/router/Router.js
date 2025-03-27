@@ -6,6 +6,7 @@ import Login from '../screens/Login';
 import Dashboard from '../screens/Dashboard';
 import Register from '../screens/Register';
 import ForgotPassword from '../screens/ForgotPassword'
+import RecoverPassword from '../screens/RecoverPassword'
 
 const Stack = createNativeStackNavigator();
 
@@ -17,6 +18,7 @@ const linking = {
       Dashboard: 'dashboard',
       Register: 'register',
       ForgotPassword: 'forgotPassword',
+      RecoverPassword: 'recoverPassword/:token',
     },
   },
 };
@@ -29,6 +31,7 @@ const Router = () => {
         <Stack.Screen name="Dashboard" component={Dashboard} options={{ headerShown: false }} />
         <Stack.Screen name="Register" component={Register} options={{ headerShown: false }} />
         <Stack.Screen name="ForgotPassword" component={ForgotPassword} options={{ headerShown: false }} />
+        <Stack.Screen name="RecoverPassword" component={RecoverPassword} options={{ headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
