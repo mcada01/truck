@@ -7,7 +7,7 @@ export const loginUser = async ({username, password}: { username: string; passwo
 };
 
 
-export const forgotPassword = async ({email}: { email_address: string; }) => {
+export const forgotPassword = async ({email_address}: { email_address: string; }) => {
   const response = await request.post('auth/forgot-password', {email_address});
   return response.data;
 };

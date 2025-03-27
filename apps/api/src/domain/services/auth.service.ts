@@ -84,6 +84,7 @@ console.log('User:', checkUser);
   async forgotPassword(
     createForgottenPasswordDto: ForgottenPasswordDto,
   ): Promise<ForgottenPassword> {
+
     const checkUser = await this.userRepository.findOne<User>({
       where: { email_address: createForgottenPasswordDto.email_address },
     });
@@ -127,7 +128,7 @@ console.log('User:', checkUser);
   }
 
   async sendMailForgotPassword(fullName, email_address, newPasswordToken) {
-    await this.mailService.sendMail({
+    /*await this.mailService.sendMail({
       to: email_address,
       subject: 'Recuperación de contraseña',
       template: 'template-mail',
@@ -136,12 +137,27 @@ console.log('User:', checkUser);
         Hola ${fullName} <br> <br>
         Recientemente se solicitó cambiar la contraseña de su cuenta. <br> <br>
         Si solicitó este cambio de contraseña, haga clic en el siguiente enlace para establecer una nueva contraseña: <br>
-        <a href="${process.env.APP_WEB}/recover-password/${newPasswordToken}">
+        <a href="${process.env.APP_WEB}/recoverPassword/${newPasswordToken}">
           Presione aquí para cambiar su contraseña
         </a>
         `,
       },
-    });
+    });*/
+    await this.mailService.sendMailTests({
+        to: email_address,
+        subject: 'Recuperación de contraseña',
+        template: 'template-mail',
+        context: {
+        content: `
+          Hola ${fullName} <br> <br>
+          Recientemente se solicitó cambiar la contraseña de su cuenta. <br> <br>
+          Si solicitó este cambio de contraseña, haga clic en el siguiente enlace para establecer una nueva contraseña: <br>
+          <a href="${process.env.APP_WEB}/recoverPassword/${newPasswordToken}">
+            Presione aquí para cambiar su contraseña
+          </a>
+          `,
+        },
+      });
   }
 
   async validateCodeForgotPassword(
