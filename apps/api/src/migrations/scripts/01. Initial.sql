@@ -531,6 +531,90 @@ END;
 
 END IF;
 
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Crear vehiculos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Crear vehiculos',
+        'Permiso para crear un vehiculo',
+        'create-vehicle'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Leer vehiculos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Leer vehiculos',
+        'Permiso para leer un vehiculo',
+        'read-vehicle'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Actualizar vehiculos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Actualizar vehiculos',
+        'Permiso para actualizar un vehiculo',
+        'update-vehicle'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Eliminar vehiculos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Eliminar vehiculos',
+        'Permiso para eliminar un vehiculo,
+        'delete-vehicle'
+    );
+
+END;
+
+END IF;
+
 ---Permissions to menu
 IF NOT EXISTS (
     SELECT

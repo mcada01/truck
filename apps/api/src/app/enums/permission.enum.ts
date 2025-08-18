@@ -23,4 +23,8 @@ export enum AppPermissions {
   ReadLegalDocument = 'read-legalDocument',
   UpdateLegalDocument = 'update-legalDocument',
   DeleteLegalDocument = 'delete-legalDocument',
+  CreateVehicle = 'create-vehicle',
+  ReadVehicle = 'read-vehicle',
+  UpdateVehicle = 'update-vehicle',
+  DeleteVehicle = 'delete-vehicle',
 }

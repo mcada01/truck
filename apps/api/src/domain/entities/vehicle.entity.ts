@@ -1,0 +1,33 @@
+import {
+    BaseEntity,
+    Column,
+    DeleteDateColumn,
+    Entity,
+    JoinColumn,
+    ManyToOne,
+    OneToMany,
+    PrimaryGeneratedColumn,
+} from 'typeorm';
+import { User } from './user.entity';
+
+@Entity({
+name: 'tbl_vehicle',
+})
+export class Vehicle extends BaseEntity {
+    @PrimaryGeneratedColumn()
+    idVehicle: number;
+    @Column({ type: 'varchar', nullable: false })
+    brand: string;
+    @Column({ type: 'varchar', nullable: false })
+    model: string;
+    @Column({ type: 'bigint', nullable: false })
+    year: number;
+    @Column({ type: 'varchar', nullable: false })
+    licensePlate: string;
+    @Column({ name: 'idUser' })
+    idUser: number;
+
+    @ManyToOne(() => User)
+    @JoinColumn({ name: 'idUser' })
+    user: User;
+}
