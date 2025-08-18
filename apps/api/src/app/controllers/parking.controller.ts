@@ -1,0 +1,256 @@
+import {
+    Body,
+Controller,
+Delete,
+Get,
+HttpStatus,
+Param,
+Patch,
+Post,
+Query,
+Response,
+UseGuards,
+} from '@nestjs/common';
+import { ParkingService } from '../../domain/services/parking.service';
+import { ParkingDto } from '../../domain/dto/parking.dto';
+import { PaginateOptions } from 'src/domain/services/crud.service';
+import { JwtAuthGuard } from '../guards/jwt.guard';
+import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { PaginateResponseDto } from 'src/domain/dto/paginated-response.dto';
+import { Parking } from 'src/domain/entities/parking.entity';
+import { ILike } from 'typeorm';
+import { RequirePermission } from '../decorators/require-permission.decorator';
+import { AppPermissions } from '../enums/permission.enum';
+
+@ApiTags('parkings')
+@Controller('parkings')
+export class ParkingController {
+constructor(
+    private readonly _service: ParkingService,
+  ) {}
+
+  /**
+   *
+   * @returns {PaginateResponseDto{}} Returns all parkings with theirs pagination
+   * @param res
+   * @param options
+   */
+  @ApiOperation({ summary: 'Read all parkings' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Parkings has been successfully finded.',
+    type: PaginateResponseDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Unauthorized',
+  })
+  @ApiResponse({
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    description: 'Internal server error',
+  })
+  @ApiQuery({
+    name: 'page',
+    type: Number,
+    required: false,
+  })
+  @ApiQuery({
+    name: 'offset',
+    type: Number,
+    required: false,
+  })
+  @ApiQuery({
+    name: 'search',
+    type: String,
+    required: false,
+  })
+  @UseGuards(JwtAuthGuard)
+  @RequirePermission(AppPermissions.ReadParking)
+  @Get()
+  public async findAll(@Response() res, @Query() options: PaginateOptions) {
+    const { page, offset, search } = options;
+
+    const parkings = await this._service.paginate({
+      page,
+      offset,
+      order: { idParking: 'DESC' },
+      where: [
+        ...(search !== null && search !== undefined && search != ''
+          ? [
+              {
+                location: ILike(`%${search}%`),
+              },
+              {
+                name: ILike(`%${search}%`),
+              },
+            ]
+          : []),
+      ],
+    });
+    return res.status(HttpStatus.OK).json(parkings);
+  }
+
+  /**
+   *
+   * @returns {Parking{}} Returns a parking by id
+   * @param res
+   * @param param
+   */
+  @ApiOperation({ summary: 'Search a parking' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'The id has been successfully finded.',
+    type: Parking,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Unauthorized',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: "Parking doesn't exist",
+  })
+  @ApiResponse({
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    description: 'Internal server error',
+  })
+  @UseGuards(JwtAuthGuard)
+  @RequirePermission(AppPermissions.ReadParking)
+  @Get('/:id')
+  public async findOne(@Response() res, @Param() param) {
+    const parking = await this._service.findOne({
+      where: { idParking: param.id },
+    });
+
+    if (parking) return res.status(HttpStatus.OK).json(parking);
+
+    return res
+      .status(HttpStatus.NOT_FOUND)
+      .json({ message: "Parking doesn't exist" });
+  }
+
+  /**
+   *
+   * @returns {Parking{}} Returns a new parking
+   * @param res
+   * @param parkingDto
+   */
+  @ApiOperation({ summary: 'Create parking' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'The record has been successfully created.',
+    type: Parking,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Unauthorized',
+  })
+  @ApiResponse({
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    description: 'Internal server error',
+  })
+  @ApiResponse({
+    status: HttpStatus.FOUND,
+    description: 'Parking already exists.',
+  })
+  @UseGuards(JwtAuthGuard)
+  @RequirePermission(AppPermissions.CreateParking)
+  @Post()
+  public async create(@Response() res, @Body() parkingDto: ParkingDto) {
+    const parkingExists = await this._service.findOne({
+      where: { name: parkingDto.name },
+    });
+    if (parkingExists) {
+      return res
+        .status(HttpStatus.FOUND)
+        .json({ message: 'Parking already exists' });
+    }
+    const parking = await this._service.create(parkingDto);
+    return res.status(HttpStatus.OK).json(parking);
+  }
+
+  /**
+   *
+   * @returns {Parking{}} Returns a updated parking
+   * @param param
+   * @param res
+   * @param body
+   */
+  @ApiOperation({ summary: 'Update parking' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'The record has been successfully updated.',
+    type: Parking,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Unauthorized',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: "Parking doesn't exist",
+  })
+  @ApiResponse({
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    description: 'Internal server error',
+  })
+  @ApiResponse({
+    status: HttpStatus.FOUND,
+    description: 'Parking already exists.',
+  })
+  @UseGuards(JwtAuthGuard)
+  @RequirePermission(AppPermissions.UpdateParking)
+  @Patch('/:id')
+  public async update(@Param() param, @Response() res, @Body() body) {
+    const parkingExists = await this._service.findOne({
+      where: { name: body.name },
+    });
+    if (parkingExists && param.id != parkingExists.idParking) {
+      return res
+        .status(HttpStatus.FOUND)
+        .json({ message: 'Parking already exists' });
+    }
+
+    const options = { where: { idParking: param.id } };
+    const parkingUpdated = await this._service.update(body, options);
+
+    if (parkingUpdated) return res.status(HttpStatus.OK).json(parkingUpdated);
+
+    return res
+      .status(HttpStatus.NOT_FOUND)
+      .json({ message: "Parking doesn't exist" });
+  }
+
+  @ApiOperation({ summary: 'Delete parking' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'The record has been successfully Delete.',
+    type: Parking,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Unauthorized',
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: "Parking doesn't exist",
+  })
+  @ApiResponse({
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    description: 'Internal server error',
+  })
+  @UseGuards(JwtAuthGuard)
+  @RequirePermission(AppPermissions.DeleteParking)
+  @Delete('/:id')
+  public async delete(@Param() param, @Response() res) {
+    const parking = await this._service.softDelete({
+      where: { idParking: param.id },
+    });
+    if (parking) {
+      return res.status(HttpStatus.OK).json(parking);
+    }
+    return res
+      .status(HttpStatus.NOT_FOUND)
+      .json({ message: 'Parking does not exist' });
+  }
+}

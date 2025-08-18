@@ -11,4 +11,12 @@ export enum AppPermissions {
   ReadPermission = 'read-permission',
   UpdatePermission = 'update-permission',
   DeletePermission = 'delete-permission',
+  CreateAmenity = 'create-amenity',
+  ReadAmenity = 'read-amenity',
+  UpdateAmenity = 'update-amenity',
+  DeleteAmenity = 'delete-amenity',
+  CreateParking = 'create-parking',
+  ReadParking = 'read-parking',
+  UpdateParking = 'update-parking',
+  DeleteParking = 'delete-parking',
 }

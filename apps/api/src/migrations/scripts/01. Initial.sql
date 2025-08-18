@@ -279,6 +279,174 @@ END;
 
 END IF;
 
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Crear comodidades'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Crear comodidades',
+        'Permiso para crear una comodidad',
+        'create-amenity'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Leer comodidades'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Leer comodidades',
+        'Permiso para leer una comodidad',
+        'read-amenity'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Actualizar comodidades'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Actualizar comodidades',
+        'Permiso para actualizar una comodidad',
+        'update-amenity'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Eliminar comodidades'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Eliminar comodidades',
+        'Permiso para eliminar una comodidad',
+        'delete-amenity'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Crear parqueaderos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Crear parqueaderos',
+        'Permiso para crear un parqueadero',
+        'create-parking'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Leer parqueaderos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Leer parqueaderos',
+        'Permiso para leer un parqueadero',
+        'read-parking'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Actualizar parqueaderos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Actualizar parqueaderos',
+        'Permiso para actualizar un parqueadero',
+        'update-parking'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Eliminar parqueaderos'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Eliminar parqueaderos',
+        'Permiso para eliminar un parqueadero',
+        'delete-parking'
+    );
+
+END;
+
+END IF;
+
 ---Permissions to menu
 IF NOT EXISTS (
     SELECT

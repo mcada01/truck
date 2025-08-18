@@ -7,6 +7,9 @@ import { Role } from 'src/domain/entities/role.entity';
 import { Permission } from 'src/domain/entities/permission.entity';
 import { PermissionRole } from 'src/domain/entities/permission_role.entity';
 import { Session } from 'src/domain/entities/session.entity';
+import { Amenity } from 'src/domain/entities/amenity.entity';
+import { Parking } from 'src/domain/entities/parking.entity';
+import { AmenityParking } from 'src/domain/entities/amenity_parking.entity';
 
 export const databaseProviders = [
   {
@@ -28,6 +31,9 @@ export const databaseProviders = [
           Permission,
           PermissionRole,
           Session,
+          Amenity,
+          Parking,
+          AmenityParking,
         ],
         synchronize: true,
         logging: false,

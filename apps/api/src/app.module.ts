@@ -9,6 +9,9 @@ import { PermissionModule } from './infrastructure/modules/permission.module';
 import { PermissionRoleModule } from './infrastructure/modules/permission_role.module';
 import { SessionModule } from './infrastructure/modules/session.module';
 import { MailService } from './domain/services/mail.service';
+import { AmenityModule } from './infrastructure/modules/amenity.module';
+import { ParkingModule } from './infrastructure/modules/parking.module';
+import { AmenityParkingModule } from './infrastructure/modules/amenity_parking.module';
 
 @Module({
   imports: [
@@ -22,6 +25,9 @@ import { MailService } from './domain/services/mail.service';
     PermissionModule,
     PermissionRoleModule,
     SessionModule,
+    AmenityModule,
+    ParkingModule,
+    AmenityParkingModule,
   ],
   providers: [AppService, MailService],
 })
