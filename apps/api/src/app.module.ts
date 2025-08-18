@@ -12,6 +12,8 @@ import { MailService } from './domain/services/mail.service';
 import { AmenityModule } from './infrastructure/modules/amenity.module';
 import { ParkingModule } from './infrastructure/modules/parking.module';
 import { AmenityParkingModule } from './infrastructure/modules/amenity_parking.module';
+import { LegalDocumentModule } from './infrastructure/modules/legal_document.module';
+import { UserDocumentModule } from './infrastructure/modules/user_document.module';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { AmenityParkingModule } from './infrastructure/modules/amenity_parking.m
     AmenityModule,
     ParkingModule,
     AmenityParkingModule,
+    LegalDocumentModule,
+    UserDocumentModule,
   ],
   providers: [AppService, MailService],
 })

@@ -447,6 +447,90 @@ END;
 
 END IF;
 
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Crear documentos legales'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Crear documentos legales',
+        'Permiso para crear un documento legal',
+        'create-legalDocument'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Leer documentos legales'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Leer documentos legales',
+        'Permiso para leer un documento legal',
+        'read-legalDocument'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Actualizar documentos legales'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Actualizar documentos legales',
+        'Permiso para actualizar un documento legal',
+        'update-legalDocument'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Eliminar documentos legales'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Eliminar documentos legales',
+        'Permiso para eliminar un documento legal',
+        'delete-legalDocument'
+    );
+
+END;
+
+END IF;
+
 ---Permissions to menu
 IF NOT EXISTS (
     SELECT

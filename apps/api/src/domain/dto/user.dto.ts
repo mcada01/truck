@@ -38,4 +38,8 @@ export class UserDto {
   @ApiProperty()
   @IsNotEmpty()
   idRole: number;
+  @ApiProperty({
+  required: false,
+  })
+  isBlocked: boolean;
 }

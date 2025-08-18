@@ -10,6 +10,8 @@ import { Session } from 'src/domain/entities/session.entity';
 import { Amenity } from 'src/domain/entities/amenity.entity';
 import { Parking } from 'src/domain/entities/parking.entity';
 import { AmenityParking } from 'src/domain/entities/amenity_parking.entity';
+import { LegalDocument } from 'src/domain/entities/legal_document.entity';
+import { UserDocument } from 'src/domain/entities/user_document.entity';
 
 export const databaseProviders = [
   {
@@ -34,6 +36,8 @@ export const databaseProviders = [
           Amenity,
           Parking,
           AmenityParking,
+          LegalDocument,
+          UserDocument,
         ],
         synchronize: true,
         logging: false,

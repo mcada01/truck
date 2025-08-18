@@ -19,4 +19,8 @@ export enum AppPermissions {
   ReadParking = 'read-parking',
   UpdateParking = 'update-parking',
   DeleteParking = 'delete-parking',
+  CreateLegalDocument = 'create-legalDocument',
+  ReadLegalDocument = 'read-legalDocument',
+  UpdateLegalDocument = 'update-legalDocument',
+  DeleteLegalDocument = 'delete-legalDocument',
 }
