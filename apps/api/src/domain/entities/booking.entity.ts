@@ -1,0 +1,45 @@
+import {
+    BaseEntity,
+    Column,
+    DeleteDateColumn,
+    Entity,
+    JoinColumn,
+    ManyToOne,
+    OneToMany,
+    PrimaryGeneratedColumn,
+} from 'typeorm';
+import { User } from './user.entity';
+import { Parking } from './parking.entity';
+
+@Entity({
+name: 'tbl_booking',
+})
+export class Booking extends BaseEntity {
+    @PrimaryGeneratedColumn()
+    idBooking: number;
+    @Column({ type: 'timestamptz', nullable: false })
+    startDate: Date;
+    @Column({ type: 'timestamptz', nullable: false })
+    endDate: Date;
+    @Column({ type: 'bigint', nullable: false })
+    totalHours: number;
+    @Column({ type: 'boolean', nullable: true, default: false })
+    isCancel: boolean;
+    @Column({ name: 'idUser' })
+    idUser: number;
+    @Column({ name: 'idParking' })
+    idParking: number;
+    @Column({ type: 'timestamptz', nullable: true, default: () => 'now()' })
+    createdAt: Date;
+    @UpdateDateColumn()
+    updatedAt: Date;
+    @DeleteDateColumn()
+    deletedAt?: Date;
+
+    @ManyToOne(() => User)
+    @JoinColumn({ name: 'idUser' })
+    user: User;
+    @ManyToOne(() => Parking)
+    @JoinColumn({ name: 'idParking' })
+    parking: Parking;
+}

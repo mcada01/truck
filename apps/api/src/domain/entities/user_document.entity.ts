@@ -15,20 +15,16 @@ name: 'tbl_userDocument',
 export class UserDocument extends BaseEntity {
     @PrimaryGeneratedColumn()
     idUserDocument: number;
-
     @Column({ name: 'idUser' })
     idUser: number;
-
     @Column({ name: 'idLegalDocument' })
     idLegalDocument: number;
-
     @Column({ type: 'boolean', nullable: true, default: false })
     isApproved: boolean;
 
     @ManyToOne(() => User, (user) => user.usersDocuments)
     @JoinColumn({ name: 'idUser' })
     user: User;
-
     @ManyToOne(() => LegalDocument, (legalDocument) => legalDocument.usersDocuments)
     @JoinColumn({ name: 'idLegalDocument' })
     legalDocument: LegalDocument;

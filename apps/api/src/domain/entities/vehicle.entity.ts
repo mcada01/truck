@@ -26,6 +26,12 @@ export class Vehicle extends BaseEntity {
     licensePlate: string;
     @Column({ name: 'idUser' })
     idUser: number;
+    @Column({ type: 'timestamptz', nullable: true, default: () => 'now()' })
+    createdAt: Date;
+    @UpdateDateColumn()
+    updatedAt: Date;
+    @DeleteDateColumn()
+    deletedAt?: Date;
 
     @ManyToOne(() => User)
     @JoinColumn({ name: 'idUser' })

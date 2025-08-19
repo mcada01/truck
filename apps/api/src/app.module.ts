@@ -15,6 +15,7 @@ import { AmenityParkingModule } from './infrastructure/modules/amenity_parking.m
 import { LegalDocumentModule } from './infrastructure/modules/legal_document.module';
 import { UserDocumentModule } from './infrastructure/modules/user_document.module';
 import { VehicleModule } from './infrastructure/modules/vehicle.module';
+import { BookingModule } from './infrastructure/modules/booking.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { VehicleModule } from './infrastructure/modules/vehicle.module';
     LegalDocumentModule,
     UserDocumentModule,
     VehicleModule,
+    BookingModule,
   ],
   providers: [AppService, MailService],
 })

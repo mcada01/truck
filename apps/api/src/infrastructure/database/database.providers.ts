@@ -13,6 +13,7 @@ import { AmenityParking } from 'src/domain/entities/amenity_parking.entity';
 import { LegalDocument } from 'src/domain/entities/legal_document.entity';
 import { UserDocument } from 'src/domain/entities/user_document.entity';
 import { Vehicle } from 'src/domain/entities/vehicle.entity';
+import { Booking } from 'src/domain/entities/booking.entity';
 
 export const databaseProviders = [
   {
@@ -40,6 +41,7 @@ export const databaseProviders = [
           LegalDocument,
           UserDocument,
           Vehicle,
+          Booking,
         ],
         synchronize: true,
         logging: false,
