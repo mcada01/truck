@@ -18,6 +18,7 @@ import { VehicleModule } from './infrastructure/modules/vehicle.module';
 import { BookingModule } from './infrastructure/modules/booking.module';
 import { PaymentModule } from './infrastructure/modules/payment.module';
 import { CollectionModule } from './infrastructure/modules/collection.module';
+import { RatingModule } from './infrastructure/modules/rating.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { CollectionModule } from './infrastructure/modules/collection.module';
     BookingModule,
     PaymentModule,
     CollectionModule,
+    RatingModule,
   ],
   providers: [AppService, MailService],
 })

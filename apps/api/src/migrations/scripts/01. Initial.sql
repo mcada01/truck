@@ -678,6 +678,69 @@ END;
 
 END IF;
 
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Crear puntuaciones'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Crear puntuaciones',
+        'Permiso para crear una puntuación',
+        'create-rating'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Leer puntuaciones'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Leer puntuaciones',
+        'Permiso para leer una puntuación',
+        'read-rating'
+    );
+
+END;
+
+END IF;
+
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permission"
+    WHERE
+        "name" = 'Actualizar puntuaciones'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permission"(name, description, key)
+VALUES
+    (
+        'Actualizar puntuaciones',
+        'Permiso para actualizar una puntuación',
+        'update-rating'
+    );
+
+END;
+
+END IF;
+
 ---Permissions to menu
 IF NOT EXISTS (
     SELECT

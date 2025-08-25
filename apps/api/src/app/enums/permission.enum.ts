@@ -30,4 +30,7 @@ export enum AppPermissions {
   CreateBooking = 'create-booking',
   ReadBooking = 'read-booking',
   UpdateBooking = 'update-booking',
+  CreateRating = 'create-rating',
+  ReadRating = 'read-rating',
+  UpdateRating = 'update-rating',
 }
