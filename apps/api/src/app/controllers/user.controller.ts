@@ -139,10 +139,10 @@ export class UserController {
     } catch (error) {return res.status(HttpStatus.CONFLICT).json({ message: error.message });}
   }
 
-  @Post('/sendMail')
+  /* @Post('/sendMail')
   public async postMail(@Response() res) {
     try {
-      const response = await this._service.sendMailExample();
+      const response = await this._service.sendMailExample({});
       console.log('result:', response)
       return res.status(HttpStatus.OK).json({
         success: true,
@@ -156,7 +156,7 @@ export class UserController {
         error: error.message,
       });
     }
-  }
+  } */
 
   /**
    *

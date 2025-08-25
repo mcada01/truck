@@ -151,14 +151,6 @@ constructor(
   @RequirePermission(AppPermissions.CreateBooking)
   @Post()
   public async create(@Response() res, @Body() bookingDto: BookingDto) {
-    const bookingExists = await this._service.findOne({
-      where: { licensePlate: bookingDto.licensePlate },
-    });
-    if (bookingExists) {
-      return res
-        .status(HttpStatus.FOUND)
-        .json({ message: 'Booking already exists' });
-    }
     const booking = await this._service.create(bookingDto);
     const parking = await this._serviceParking.findOne({
       where: { idParking: bookingDto.idParking },
@@ -171,10 +163,10 @@ constructor(
     await this._serviceParking.update(objParking, options);
     const objMail = {
         mailTo: 'mcada0183@gmail.com',
-        title: '',
-        message:
+        title: 'Reserva',
+        message: 'Reserva realizada'
     }
-    //const response = await this._serviceUser.sendMailExample({mailTo, title, message});
+    //const response = await this._serviceUser.sendMailExample(objMail);
 
     return res.status(HttpStatus.OK).json(booking);
   }
@@ -226,8 +218,8 @@ constructor(
         ...parking,
         availability: parking.availability + 1,
     }
-    const options = { where: { idParking: bookingDto.idParking } };
-    await this._serviceParking.update(objParking, options);
+    const optionsParking = { where: { idParking: body.idParking } };
+    await this._serviceParking.update(objParking, optionsParking);
 
     //const response = await this._serviceUser.sendMailExample();
 

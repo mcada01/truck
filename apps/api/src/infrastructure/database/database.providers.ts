@@ -14,6 +14,8 @@ import { LegalDocument } from 'src/domain/entities/legal_document.entity';
 import { UserDocument } from 'src/domain/entities/user_document.entity';
 import { Vehicle } from 'src/domain/entities/vehicle.entity';
 import { Booking } from 'src/domain/entities/booking.entity';
+import { Payment } from 'src/domain/entities/payment.entity';
+import { Collection } from 'src/domain/entities/collection.entity';
 
 export const databaseProviders = [
   {
@@ -42,6 +44,8 @@ export const databaseProviders = [
           UserDocument,
           Vehicle,
           Booking,
+          Payment,
+          Collection,
         ],
         synchronize: true,
         logging: false,

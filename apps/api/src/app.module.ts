@@ -16,6 +16,8 @@ import { LegalDocumentModule } from './infrastructure/modules/legal_document.mod
 import { UserDocumentModule } from './infrastructure/modules/user_document.module';
 import { VehicleModule } from './infrastructure/modules/vehicle.module';
 import { BookingModule } from './infrastructure/modules/booking.module';
+import { PaymentModule } from './infrastructure/modules/payment.module';
+import { CollectionModule } from './infrastructure/modules/collection.module';
 
 @Module({
   imports: [
@@ -36,6 +38,8 @@ import { BookingModule } from './infrastructure/modules/booking.module';
     UserDocumentModule,
     VehicleModule,
     BookingModule,
+    PaymentModule,
+    CollectionModule,
   ],
   providers: [AppService, MailService],
 })

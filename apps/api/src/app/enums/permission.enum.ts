@@ -27,4 +27,7 @@ export enum AppPermissions {
   ReadVehicle = 'read-vehicle',
   UpdateVehicle = 'update-vehicle',
   DeleteVehicle = 'delete-vehicle',
+  CreateBooking = 'create-booking',
+  ReadBooking = 'read-booking',
+  UpdateBooking = 'update-booking',
 }

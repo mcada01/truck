@@ -2,6 +2,7 @@ import {
     BaseEntity,
     Column,
     DeleteDateColumn,
+    UpdateDateColumn,
     Entity,
     JoinColumn,
     ManyToOne,
