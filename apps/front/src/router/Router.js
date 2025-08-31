@@ -5,8 +5,8 @@ import { Linking } from 'react-native';
 import Login from '../screens/Login';
 import Dashboard from '../screens/Dashboard';
 import Register from '../screens/Register';
-import ForgotPassword from '../screens/ForgotPassword'
-import RecoverPassword from '../screens/RecoverPassword'
+import ForgotPassword from '../screens/ForgotPassword';
+import RecoverPassword from '../screens/RecoverPassword';
 
 const Stack = createNativeStackNavigator();
 
