@@ -7,6 +7,7 @@ import loaderReducer from "./loader.ts";
 import alertReducer from "./alertSlice.ts";
 import dashboardReducer from "./dashboardSlice.ts";
 import geoReducer from "./geoSlice.ts";
+import amenitiesReducer from "./amenitySlice.ts";
 
 const rootReducer = combineReducers({
   auth: authReducer,
@@ -17,6 +18,7 @@ const rootReducer = combineReducers({
   permissions: permissionsReducer,
   dashboard: dashboardReducer,
   geos: geoReducer,
+  amenities: amenitiesReducer,
 });
 
 export default rootReducer;

@@ -7,7 +7,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
 import { faShop, faCompass, faMessage, faHouse } from '@fortawesome/free-solid-svg-icons'
-//import MapView, { Marker } from 'react-native-maps';
 import { WebView } from 'react-native-webview';
 
 const Tab = createBottomTabNavigator();
@@ -32,9 +31,10 @@ const Dashboard = ({ navigation }) => {
   )
 
   const ParkingScreen = () => (
-    <View style={styles.screen}>
-      <Text>🔎 Search</Text>
-    </View>
+//    <View style={styles.screen}>
+//      <Text>🔎 Search</Text>
+//    </View>
+    navigation.replace('Parking')
   )
 
   const ProfileScreen = () => (
@@ -43,9 +43,9 @@ const Dashboard = ({ navigation }) => {
     </View>
   )
 
-  const MessagesScreen = () => (
+  const HistoryScreen = () => (
     <View style={styles.screen}>
-      <Text>💬 Messages</Text>
+      <Text>💬 History</Text>
     </View>
   )
 
@@ -60,7 +60,7 @@ const Dashboard = ({ navigation }) => {
             case 'Explore':
               icon = faCompass;
               break;
-            case 'Messages':
+            case 'History':
               icon = faMessage;
               break;
             case 'Parkings':
@@ -78,7 +78,7 @@ const Dashboard = ({ navigation }) => {
       })}
     >
       <Tab.Screen name="Explore" component={ExploreScreen} />
-      <Tab.Screen name="Messages" component={MessagesScreen} />
+      <Tab.Screen name="History" component={HistoryScreen} />
       <Tab.Screen name="Parkings" component={ParkingScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
@@ -90,10 +90,6 @@ const styles = StyleSheet.create({
   container: {
       flex: 1,
   },
-//  map: {
-//      width: Dimensions.get('window').width,
-//      height: Dimensions.get('window').height,
-//  },
 });
 
 export default Dashboard;

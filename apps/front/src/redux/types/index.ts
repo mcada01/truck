@@ -5,3 +5,4 @@ export * from "./role.ts";
 export * from "./permission.ts";
 export * from "./geo.ts";
 export * from "./paginateResult.ts";
+export * from "./amenity.ts";
