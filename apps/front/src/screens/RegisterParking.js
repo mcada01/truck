@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import * as Location from "expo-location"
 import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity, FlatList } from "react-native"
 import Icon from 'react-native-vector-icons/FontAwesome'
 import { RadioButton, TextInput as PaperTextInput, Button } from "react-native-paper"
@@ -23,6 +24,7 @@ const RegisterParking = ({navigation}) => {
     const [amenitiesParkings, setAmenitiesParkings] = useState([]);
     const [terms, setTerms] = useState(false);
     const [isChecked, setIsChecked] = useState(false);
+    const [coords, setCoords] = useState(null);
 
     const iconMap = {
       wifi: faWifi,
@@ -39,6 +41,21 @@ const RegisterParking = ({navigation}) => {
           prev.includes(id) ? prev.filter((amenityId) => amenityId !== id) : [...prev, id]
         );
     };
+
+    const AddParking = () => {
+        const objData = {
+            name: name,
+            location: location,
+            availability: Number(availability),
+            image: null,
+            cost: Number(cost),
+            terms: isChecked,
+            amenitiesParkings: amenitiesParkings,
+            comment: comment || null,
+        }
+
+        dispatch(createUserRequest(objData));
+    }
 
     const handleSave = () => {
         setErrorMessage('');
@@ -67,7 +84,7 @@ const RegisterParking = ({navigation}) => {
             return;
         }
 
-//        AddUser()
+        AddParking()
     }
 
     useEffect(() => {

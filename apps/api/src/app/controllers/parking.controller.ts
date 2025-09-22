@@ -12,6 +12,7 @@ Response,
 UseGuards,
 } from '@nestjs/common';
 import { ParkingService } from '../../domain/services/parking.service';
+import { AmenityParkingService } from '../../domain/services/amenity_parking.service';
 import { ParkingDto } from '../../domain/dto/parking.dto';
 import { PaginateOptions } from 'src/domain/services/crud.service';
 import { JwtAuthGuard } from '../guards/jwt.guard';
@@ -27,6 +28,7 @@ import { AppPermissions } from '../enums/permission.enum';
 export class ParkingController {
 constructor(
     private readonly _service: ParkingService,
+    private readonly _serviceAmenityParking: AmenityParkingService,
   ) {}
 
   /**
@@ -166,6 +168,27 @@ constructor(
         .json({ message: 'Parking already exists' });
     }
     const parking = await this._service.create(parkingDto);
+    const parkingCreated = await this._service.findOne({
+      where: { idParking: parking.idParking },
+    });
+
+    if (parkingDto?.amenitiesParkings?.length > 0) {
+        parkingDto.amenitiesParkings.map(async (item) => {
+            const amenityParkingExists = await this._serviceAmenityParking.findAll({
+              where: {
+                idParking: parkingCreated.idParking,
+                idAmenity: Number(item),
+              },
+            });
+            if (amenityParkingExists.length == 0) {
+              const objDto = {
+                idParking: parkingCreated.idParking,
+                idAmenity: Number(item),
+              };
+              await this._serviceAmenityParking.create(objDto);
+            }
+        })
+    }
     return res.status(HttpStatus.OK).json(parking);
   }
 
