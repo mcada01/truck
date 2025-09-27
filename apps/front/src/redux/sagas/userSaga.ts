@@ -10,7 +10,7 @@ import {
   restoreLoginUser,
   updateUser,
 } from "../api";
-import { setLoading } from "../slices/loader.ts";
+import { setLoading } from "../slices/loader";
 import { PayloadAction } from "@reduxjs/toolkit";
 import { Login, PaginateOptions, User } from "../types";
 import { call, put, takeLatest } from "redux-saga/effects";
@@ -45,8 +45,8 @@ import {
   updateUserFailure,
   updateUserRequest,
   updateUserSuccess,
-} from "../slices/userSlice.ts";
-import { setPermissions, setUser } from "../slices/authSlice.ts";
+} from "../slices/userSlice";
+import { setPermissions, setUser } from "../slices/authSlice";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function* loginSaga(action: PayloadAction<Login>): Generator<any, void, any> {
@@ -65,7 +65,7 @@ function* loginSaga(action: PayloadAction<Login>): Generator<any, void, any> {
       });
 
     if (permissions.length > 0 && permissions.includes("see-dashboard")) {
-      AsyncStorage.setItem("access_token", payload.accessToken);
+      yield call([AsyncStorage, 'setItem'], "access_token", payload.accessToken);
       yield put(setUser(user));
       yield put(setPermissions(permissions));
       yield put(loginSuccess(user));

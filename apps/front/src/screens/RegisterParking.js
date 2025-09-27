@@ -54,7 +54,7 @@ const RegisterParking = ({navigation}) => {
             comment: comment || null,
         }
 
-        dispatch(createUserRequest(objData));
+//        dispatch(createUserRequest(objData));
     }
 
     const handleSave = () => {

@@ -1,4 +1,4 @@
-import request from './request.ts';
+import request from './request';
 import {Permission} from '../types';
 
 export const getPermissions = async ({page, offset, search}: { page: number; offset: number; search: string; }) => {

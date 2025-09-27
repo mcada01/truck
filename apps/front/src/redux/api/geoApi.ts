@@ -1,4 +1,4 @@
-import request from "./request.ts";
+import request from "./request";
 
 export const getCountries = async ({
   page,

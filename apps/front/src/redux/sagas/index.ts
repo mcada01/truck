@@ -1,10 +1,17 @@
+//import { all } from 'redux-saga/effects';
+//import counterSaga from './counterSaga';
+
+//export default function* rootSaga() {
+  //yield all([counterSaga()]);
+//}
+
 import { all } from "redux-saga/effects";
-import { watchUser } from "./userSaga.ts";
-import { watchRole } from "./roleSaga.ts";
-import { watchPermission } from "./permissionSaga.ts";
-import { watchDashboard } from "./dashboardSaga.ts";
-import { watchGeo } from "./geoSaga.ts";
-import { watchAmenity } from "./amenitySaga.ts";
+import { watchUser } from "./userSaga";
+import { watchRole } from "./roleSaga";
+import { watchPermission } from "./permissionSaga";
+import { watchDashboard } from "./dashboardSaga";
+import { watchGeo } from "./geoSaga";
+import { watchAmenity } from "./amenitySaga";
 
 export default function* rootSaga() {
   yield all([

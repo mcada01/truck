@@ -1,4 +1,4 @@
-import { setLoading } from "../slices/loader.ts";
+import { setLoading } from "../slices/loader";
 import { PayloadAction } from "@reduxjs/toolkit";
 import { PaginateOptions } from "../types";
 import { call, put, takeLatest } from "redux-saga/effects";
@@ -30,7 +30,7 @@ import {
   getNeighborhoodsFailure,
   getNeighborhoodsRequest,
   getNeighborhoodsSuccess,
-} from "../slices/geoSlice.ts";
+} from "../slices/geoSlice";
 import {
   getCities,
   getCitiesByDepartment,
@@ -41,7 +41,7 @@ import {
   getDistrictsByDepartment,
   getNeighborhoods,
   getNeighborhoodsByCommune,
-} from "../api/geoApi.ts";
+} from "../api/geoApi";
 
 function* getCountriesSaga(
   action: PayloadAction<PaginateOptions>

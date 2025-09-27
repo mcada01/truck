@@ -19,3 +19,30 @@ export default function App() {
         </Provider>
     )
 }
+//import React from 'react';
+//import { Provider, useDispatch, useSelector } from 'react-redux';
+//import store, { RootState } from './src/redux/store';
+//import { decrement } from './src/redux/slices/counterSlice';
+//
+//export default function App() {
+//  return (
+//    <Provider store={store}>
+//      <Counter />
+//    </Provider>
+//  );
+//}
+//
+//function Counter() {
+//  const dispatch = useDispatch();
+//  const value = useSelector((state: RootState) => state.counter.value);
+//
+//  return (
+//    <>
+//      <button onClick={() => dispatch({ type: 'counter/incrementAsync' })}>
+//        Increment async
+//      </button>
+//      <button onClick={() => dispatch(decrement())}>Decrement</button>
+//      <p>Value: {value}</p>
+//    </>
+//  );
+//}

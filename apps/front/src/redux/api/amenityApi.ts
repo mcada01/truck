@@ -1,4 +1,4 @@
-import request from './request.ts';
+import request from './request';
 import {Amenity} from '../types';
 
 export const getAmenities = async ({page, offset, search}: { page: number; offset: number; search: string; }) => {

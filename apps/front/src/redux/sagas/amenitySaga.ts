@@ -1,5 +1,5 @@
 import {getAmenities} from '../api';
-import {setLoading} from '../slices/loader.ts';
+import {setLoading} from '../slices/loader';
 import {PayloadAction} from '@reduxjs/toolkit';
 import {PaginateOptions, Amenity} from '../types';
 import {call, put, takeLatest} from 'redux-saga/effects';
@@ -7,7 +7,7 @@ import {
 getAmenitiesFailure,
 getAmenitiesRequest,
 getAmenitiesSuccess,
-} from '../slices/amenitySlice.ts';
+} from '../slices/amenitySlice';
 
 function* getAmenitiesSaga (action: PayloadAction<PaginateOptions>): Generator<any, void, any> {
   try {
