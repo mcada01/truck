@@ -1,11 +1,3 @@
-//import { combineReducers } from '@reduxjs/toolkit';
-//import counterReducer from './counterSlice';
-
-//const rootReducer = combineReducers({
-//counter: counterReducer,
-//});
-
-//export default rootReducer;
 import { combineReducers } from "@reduxjs/toolkit";
 import authReducer from "./authSlice";
 import usersReducer from "./userSlice";

@@ -15,6 +15,7 @@ import HeaderWave from '../components/HeaderWave'
 import { getAmenitiesRequest } from "../redux/slices/amenitySlice.ts"
 
 const RegisterParking = ({navigation}) => {
+    const dispatch = useDispatch();
     const [errorMessage, setErrorMessage] = useState('');
     const [name, setName] = useState("");
     const [location, setLocation] = useState("");
@@ -24,6 +25,7 @@ const RegisterParking = ({navigation}) => {
     const [amenitiesParkings, setAmenitiesParkings] = useState([]);
     const [terms, setTerms] = useState(false);
     const [isChecked, setIsChecked] = useState(false);
+    const [comment, setComment] = useState('')
     const [coords, setCoords] = useState(null);
 
     const iconMap = {
@@ -33,7 +35,6 @@ const RegisterParking = ({navigation}) => {
       paw: faPaw,
     };
 
-    const dispatch = useDispatch();
     const { dataGetAmenitiesRequest, errorGetAmenitiesRequest, dataErrorUpdateAmenitiesRequest } = useSelector((state) => state.amenities);
 
     const toggleAmenity = (id) => {
@@ -42,20 +43,48 @@ const RegisterParking = ({navigation}) => {
         );
     };
 
-    const AddParking = () => {
-        const objData = {
-            name: name,
-            location: location,
-            availability: Number(availability),
-            image: null,
-            cost: Number(cost),
-            terms: isChecked,
-            amenitiesParkings: amenitiesParkings,
-            comment: comment || null,
-        }
+    const geocode = async (address: string) => {
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`
+        );
+        const data = await response.json();
 
-//        dispatch(createUserRequest(objData));
-    }
+        if (data.length > 0) {
+          return {
+            latitude: parseFloat(data[0].lat),
+            longitude: parseFloat(data[0].lon),
+          };
+        } else {
+          return null;
+        }
+      } catch (err) {
+        console.error("Geocode error:", err);
+        return null;
+      }
+    };
+
+    const AddParking = async () => {
+        const coords = await geocode("Cra 7 #32-16, Bogotá, Colombia");
+        if (!coords) {
+          alert("⚠️ No se encontró ubicación para esa dirección");
+          return;
+        }
+        setCoords(coords);
+
+        const objData = {
+          name,
+          location,
+          availability: Number(availability),
+          image: null,
+          cost: Number(cost),
+          terms: isChecked,
+          amenitiesParkings,
+          comment: comment || null,
+        };
+
+        // dispatch(createUserRequest(objData));
+    };
 
     const handleSave = () => {
         setErrorMessage('');
@@ -150,6 +179,15 @@ const RegisterParking = ({navigation}) => {
                   placeholder="Cost"
                   placeholderTextColor="white"
                 />
+                <TextInput
+                    style={styles.field}
+                    onChangeText={setComment}
+                    value={comment}
+                    autoComplete="off"
+                    autoCorrect={false}
+                    spellCheck={false}
+                    placeholder="Comment"
+                    placeholderTextColor="white"/>
                 <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
                     <View style={{ flexDirection: "row", alignItems: "center" }}>
                         <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
@@ -159,14 +197,14 @@ const RegisterParking = ({navigation}) => {
                 <Text style={{ fontWeight: 'bold', fontSize: 16 }}>Details</Text>
                 <FlatList
                   data={dataGetAmenitiesRequest?.items}
-                  keyExtractor={(item) => item.id.toString()}
+                  keyExtractor={(item) => item.idAmenity.toString()}
                   numColumns={2}
                   renderItem={({ item }) => (
                     <TouchableOpacity
                       style={styles.item}
-                      onPress={() => toggleAmenity(item.id)}
+                      onPress={() => toggleAmenity(item.idAmenity)}
                     >
-                      <View style={[styles.checkbox, amenitiesParkings.includes(item.id) && styles.checked]} />
+                      <View style={[styles.checkbox, amenitiesParkings.includes(item.idAmenity) && styles.checked]} />
                       {iconMap[item.icon] && (
                           <FontAwesomeIcon icon={iconMap[item.icon]} size={24} color="#007bffa3" />
                       )}
