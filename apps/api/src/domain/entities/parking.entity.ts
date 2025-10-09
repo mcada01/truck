@@ -21,6 +21,10 @@ cost: number;
 terms: boolean;
 @OneToMany(() => AmenityParking, (amenityParking) => amenityParking.parking)
 amenitiesParkings: AmenityParking[];
+@Column({ type: 'bigint', nullable: true })
+latitude: number;
+@Column({ type: 'bigint', nullable: true })
+longitude: number;
 @Column({ type: 'varchar', nullable: true })
 comment: string;
 @Column({ type: 'timestamptz', nullable: true, default: () => 'now()' })

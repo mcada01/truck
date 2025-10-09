@@ -28,5 +28,13 @@ export class ParkingDto {
     @ApiProperty({
     required: false,
     })
+    latitude: number;
+    @ApiProperty({
+    required: false,
+    })
+    longitude: number;
+    @ApiProperty({
+    required: false,
+    })
     comment: string;
 }

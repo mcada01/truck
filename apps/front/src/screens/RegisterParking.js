@@ -9,7 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path } from 'react-native-svg'
 import { faCircleXmark, faWifi, faRestroom, faBed, faPaw } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
-import { createUserRequest, createUserReset } from "../redux/slices/userSlice.ts"
+import { createParkingRequest, createParkingReset } from "../redux/slices/parkingSlice.ts"
 import { addAlert } from "../redux/slices/alertSlice.ts"
 import HeaderWave from '../components/HeaderWave'
 import { getAmenitiesRequest } from "../redux/slices/amenitySlice.ts"
@@ -25,8 +25,7 @@ const RegisterParking = ({navigation}) => {
     const [amenitiesParkings, setAmenitiesParkings] = useState([]);
     const [terms, setTerms] = useState(false);
     const [isChecked, setIsChecked] = useState(false);
-    const [comment, setComment] = useState('')
-    const [coords, setCoords] = useState(null);
+    const [comment, setComment] = useState('');
 
     const iconMap = {
       wifi: faWifi,
@@ -36,6 +35,7 @@ const RegisterParking = ({navigation}) => {
     };
 
     const { dataGetAmenitiesRequest, errorGetAmenitiesRequest, dataErrorUpdateAmenitiesRequest } = useSelector((state) => state.amenities);
+    const { errorCreateParkingRequest, dataErrorCreateParkingRequest, dataCreateParkingRequest } = useSelector((state) => state.parkings);
 
     const toggleAmenity = (id) => {
         setAmenitiesParkings((prev) =>
@@ -48,9 +48,9 @@ const RegisterParking = ({navigation}) => {
         const response = await fetch(
           `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`
         );
-        const data = await response.json();
+        const data = await response?.json();
 
-        if (data.length > 0) {
+        if (data?.length > 0) {
           return {
             latitude: parseFloat(data[0].lat),
             longitude: parseFloat(data[0].lon),
@@ -65,12 +65,11 @@ const RegisterParking = ({navigation}) => {
     };
 
     const AddParking = async () => {
-        const coords = await geocode("Cra 7 #32-16, Bogotá, Colombia");
-        if (!coords) {
-          alert("⚠️ No se encontró ubicación para esa dirección");
-          return;
-        }
-        setCoords(coords);
+        const coords = await geocode(location);//geocode("Cra 7 #32-16, Bogotá, Colombia");
+//        if (!coords) {
+//          alert("⚠️ No se encontró ubicación para esa dirección");
+//          return;
+//        }
 
         const objData = {
           name,
@@ -80,10 +79,12 @@ const RegisterParking = ({navigation}) => {
           cost: Number(cost),
           terms: isChecked,
           amenitiesParkings,
+          latitude: coords?.latitude || null,
+          longitude: coords?.longitude || null,
           comment: comment || null,
         };
 
-        // dispatch(createUserRequest(objData));
+         dispatch(createParkingRequest(objData));
     };
 
     const handleSave = () => {
@@ -123,6 +124,37 @@ const RegisterParking = ({navigation}) => {
          search: "",
        }));
     }, [])
+
+    useEffect(() => {
+        if (errorCreateParkingRequest) {
+          dispatch(
+            addAlert({
+              id: Date.now(),
+              type: "danger",
+              title: "❌ Creation failed",
+              message: dataErrorCreateParkingRequest,
+              timeout: 3000,
+            })
+          );
+          dispatch(createParkingReset());
+        }
+    }, [errorCreateParkingRequest])
+
+    useEffect(() => {
+        if (dataCreateParkingRequest) {
+          dispatch(createParkingReset());
+          dispatch(
+              addAlert({
+                id: Date.now(),
+                type: "success",
+                title: "Success",
+                message: "✅ Parking created",
+                timeout: 3000,
+              })
+          );
+          navigation.replace('Login');
+        }
+    }, [dataCreateParkingRequest]);
 
     return (
         <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>

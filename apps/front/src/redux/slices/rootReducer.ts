@@ -8,6 +8,7 @@ import alertReducer from "./alertSlice";
 import dashboardReducer from "./dashboardSlice";
 import geoReducer from "./geoSlice";
 import amenitiesReducer from "./amenitySlice";
+import parkingsReducer from "./parkingSlice";
 
 const rootReducer = combineReducers({
 auth: authReducer,
@@ -19,6 +20,7 @@ permissions: permissionsReducer,
 dashboard: dashboardReducer,
 geos: geoReducer,
 amenities: amenitiesReducer,
+parkings: parkingsReducer,
 });
 
 export default rootReducer;

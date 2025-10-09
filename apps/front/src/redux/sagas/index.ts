@@ -5,6 +5,7 @@ import { watchPermission } from "./permissionSaga";
 import { watchDashboard } from "./dashboardSaga";
 import { watchGeo } from "./geoSaga";
 import { watchAmenity } from "./amenitySaga";
+import { watchParking } from "./parkingSaga";
 
 export default function* rootSaga() {
   yield all([
@@ -14,5 +15,6 @@ export default function* rootSaga() {
     watchDashboard(),
     watchGeo(),
     watchAmenity(),
+    watchParking(),
   ]);
 }

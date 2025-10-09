@@ -6,3 +6,4 @@ export * from "./permission";
 export * from "./geo";
 export * from "./paginateResult";
 export * from "./amenity";
+export * from "./parking";
