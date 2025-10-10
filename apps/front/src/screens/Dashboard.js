@@ -8,6 +8,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
 import { faShop, faCompass, faMessage, faHouse } from '@fortawesome/free-solid-svg-icons'
 import { WebView } from 'react-native-webview';
+import ParkingStack from '../navigation/ParkingStack';
 
 const Tab = createBottomTabNavigator();
 
@@ -79,7 +80,7 @@ const Dashboard = ({ navigation }) => {
     >
       <Tab.Screen name="Explore" component={ExploreScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
-      <Tab.Screen name="Parkings" component={ParkingScreen} />
+      <Tab.Screen name="Parkings" component={ParkingStack} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

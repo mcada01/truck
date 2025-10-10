@@ -64,7 +64,7 @@ constructor(
     type: String,
     required: false,
   })
-  @UseGuards(JwtAuthGuard)
+  // @UseGuards(JwtAuthGuard)
   @RequirePermission(AppPermissions.ReadAmenity)
   @Get()
   public async findAll(@Response() res, @Query() options: PaginateOptions) {

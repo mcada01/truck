@@ -24,8 +24,8 @@ updateParkingSuccess
 function* getParkingsSaga (action: PayloadAction<PaginateOptions>): Generator<any, void, any> {
   try {
     yield put(setLoading(true));
-    const users = yield call(getParkings, action.payload);
-    yield put(getParkingsSuccess(users));
+    const parkings = yield call(getParkings, action.payload);
+    yield put(getParkingsSuccess(parkings));
     yield put(setLoading(false));
   } catch (error: any) {
     yield put(getParkingsFailure(error.message));
@@ -48,17 +48,11 @@ function* getParkingSaga (action: PayloadAction<string>): Generator<any, void, a
 function* createParkingsSaga (action: PayloadAction<Parking>): Generator<any, void, any> {
   try {
     yield put(setLoading(true));
-    const users = yield call(createParking, action.payload);
-    yield put(createParkingSuccess(users));
+    const parkings = yield call(createParking, action.payload);
+    yield put(createParkingSuccess(parkings));
     yield put(setLoading(false));
   } catch (error: any) {
     let message = error.message;
-    if (error.response) {
-      const {status, data} = error.response;
-      if (status === 302 && data.message === 'Parking already exists') {
-        message = 'El rol ya existe';
-      }
-    }
     yield put(createParkingFailure(message));
     yield put(setLoading(false));
   }
@@ -67,17 +61,11 @@ function* createParkingsSaga (action: PayloadAction<Parking>): Generator<any, vo
 function* updateParkingsSaga (action: PayloadAction<{ idParking: number; parkingData: Parking; }>): Generator<any, void, any> {
   try {
     yield put(setLoading(true));
-    const users = yield call(updateParking, action.payload);
-    yield put(updateParkingSuccess(users));
+    const parkings = yield call(updateParking, action.payload);
+    yield put(updateParkingSuccess(parkings));
     yield put(setLoading(false));
   } catch (error: any) {
     let message = error.message;
-    if (error.response) {
-      const {status, data} = error.response;
-      if (status === 302 && data.message === 'Parking already exists') {
-        message = 'El rol ya existe';
-      }
-    }
     yield put(updateParkingFailure(message));
     yield put(setLoading(false));
   }

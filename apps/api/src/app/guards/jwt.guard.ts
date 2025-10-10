@@ -23,14 +23,21 @@ export class JwtAuthGuard implements CanActivate {
       const request = context.switchToHttp().getRequest();
       const authorization = request.headers.authorization;
       const token = authorization?.split(' ')[1];
+      console.log('🔐 Token recibido:', token);
+
+      const secretOrKey = process.env.JWT_SECRETORKEY;
+      console.log('🧩 Clave usada:', secretOrKey);
+
+      const payload: any = jwt.verify(token, secretOrKey);
+      console.log('✅ Payload decodificado:', payload);
 
       if (token) {
         const secretOrKey = process.env.JWT_SECRETORKEY;
         const payload: any = jwt.verify(token, secretOrKey);
-        const requiredPermission = this.reflector.get<string>(
-          'permission',
-          context.getHandler(),
-        );
+        const requiredPermission =
+        this.reflector.get<string>('permission', context.getHandler()) ||
+        this.reflector.get<string>('permission', context.getClass());
+        console.log('🔑 Permiso requerido:', requiredPermission);
 
         if (requiredPermission) {
           if (payload.accessLevel) {
@@ -42,7 +49,7 @@ export class JwtAuthGuard implements CanActivate {
                   'role.permissionsRoles.permission',
                 ],
                 where: {
-                  idUser: payload.subject,
+                  idUser: Number(payload.subject),
                 },
               });
 
@@ -78,7 +85,7 @@ export class JwtAuthGuard implements CanActivate {
                 'role.permissionsRoles.permission',
               ],
               where: {
-                idUser: payload.subject,
+                idUser: Number(payload.subject),
               },
             });
 

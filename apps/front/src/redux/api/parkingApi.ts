@@ -12,7 +12,9 @@ return response.data;
 };
 
 export const createParking = async (parkingData: Parking) => {
+console.log('va a crear parking: ', parkingData)
 const response = await request.post('parkings', parkingData);
+console.log('llegó de crearlo', response.data)
 return response.data;
 };
 

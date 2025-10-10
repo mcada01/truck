@@ -66,7 +66,7 @@ constructor(
     type: String,
     required: false,
   })
-  @UseGuards(JwtAuthGuard)
+  // @UseGuards(JwtAuthGuard)
   @RequirePermission(AppPermissions.ReadParking)
   @Get()
   public async findAll(@Response() res, @Query() options: PaginateOptions) {
@@ -155,7 +155,7 @@ constructor(
     status: HttpStatus.FOUND,
     description: 'Parking already exists.',
   })
-  @UseGuards(JwtAuthGuard)
+  // @UseGuards(JwtAuthGuard)
   @RequirePermission(AppPermissions.CreateParking)
   @Post()
   public async create(@Response() res, @Body() parkingDto: ParkingDto) {

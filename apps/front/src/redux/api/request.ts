@@ -13,6 +13,7 @@ const axiosInstance: AxiosInstance = axios.create({
   async (config) => {
     try {
       const accessToken = await AsyncStorage.getItem('access_token');
+console.log('TOKEN ACTUAL:', accessToken);
       if (accessToken) {
         config.headers['Authorization'] = `Bearer ${accessToken}`;
       }

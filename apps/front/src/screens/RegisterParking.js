@@ -34,7 +34,7 @@ const RegisterParking = ({navigation}) => {
       paw: faPaw,
     };
 
-    const { dataGetAmenitiesRequest, errorGetAmenitiesRequest, dataErrorUpdateAmenitiesRequest } = useSelector((state) => state.amenities);
+    const { dataGetAmenitiesRequest } = useSelector((state) => state.amenities);
     const { errorCreateParkingRequest, dataErrorCreateParkingRequest, dataCreateParkingRequest } = useSelector((state) => state.parkings);
 
     const toggleAmenity = (id) => {
@@ -152,13 +152,12 @@ const RegisterParking = ({navigation}) => {
                 timeout: 3000,
               })
           );
-          navigation.replace('Login');
+          navigation.replace('ParkingList');
         }
     }, [dataCreateParkingRequest]);
 
     return (
         <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>
-            <HeaderWave title="Register Parking" handleOnClick={() => navigation.navigate('Dashboard')} buttonCloseIcon waveColor="#0064ff"/>
             {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
             <View style={{marginHorizontal: 20, width: '80%'}}>
                 <TextInput
@@ -230,7 +229,7 @@ const RegisterParking = ({navigation}) => {
                 <FlatList
                   data={dataGetAmenitiesRequest?.items}
                   keyExtractor={(item) => item.idAmenity.toString()}
-                  numColumns={2}
+                  numColumns={4}
                   renderItem={({ item }) => (
                     <TouchableOpacity
                       style={styles.item}
