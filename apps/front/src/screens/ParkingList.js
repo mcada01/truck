@@ -19,7 +19,7 @@ const ParkingList = ({ navigation }) => {
 
   return (
     <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']}  style={styles.container}>
-      <View>
+      <View style={{ width: '100%' }}>
         <View style={[ styles.row, styles.header ]}>
             <Text style={[styles.cell, styles.title]}>NAME</Text>
             <Text style={[styles.cell, styles.title]}>LOCATION</Text>
@@ -37,14 +37,13 @@ const ParkingList = ({ navigation }) => {
           )}
         />
       </View>
-      <Button title="New parking" onPress={() => navigation.navigate('CreateParking')} />
     </LinearGradient>
   );
 };
 
 const styles = StyleSheet.create({
-    container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
-    row: { flexDirection: 'row', borderBottomWidth: 1, borderColor: '#ddd' },
+    container: { flex: 1, justifyContent: 'flex-start', alignItems: 'stretch', width: '100%' },
+    row: { flexDirection: 'row', borderBottomWidth: 1, borderColor: '#ddd', width: '100%' },
     header: { backgroundColor: 'transparent' },
     cell: { flex: 1, padding: 10, textAlign: 'center' },
     title: { fontWeight: 600, color: '#000' }

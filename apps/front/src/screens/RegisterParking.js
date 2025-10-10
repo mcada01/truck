@@ -152,7 +152,9 @@ const RegisterParking = ({navigation}) => {
                 timeout: 3000,
               })
           );
-          navigation.replace('ParkingList');
+          setTimeout(() => {
+            navigation.replace('ParkingList');
+          }, 100);
         }
     }, [dataCreateParkingRequest]);
 

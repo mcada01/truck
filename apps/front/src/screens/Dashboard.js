@@ -1,54 +1,68 @@
-import React from 'react'
-import { View, Text, StyleSheet } from 'react-native'
-import { useAuth } from "../hooks/useAuth.ts"
-import { useDispatch } from "react-redux"
-import { logout } from "../redux/slices/authSlice.ts"
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
-import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
-import { faShop, faCompass, faMessage, faHouse } from '@fortawesome/free-solid-svg-icons'
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, Button } from 'react-native';
+import { useAuth } from "../hooks/useAuth.ts";
+import { useDispatch } from "react-redux";
+import { logout } from "../redux/slices/authSlice.ts";
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import { faShop, faCompass, faMessage, faHouse } from '@fortawesome/free-solid-svg-icons';
 import { WebView } from 'react-native-webview';
-import ParkingStack from '../navigation/ParkingStack';
+import ParkingList from './ParkingList';
+import RegisterParking from './RegisterParking';
 
 const Tab = createBottomTabNavigator();
+
+const ExploreScreen = () => (
+  <View style={styles.container}>
+    <WebView style={{ flex: 1 }} source={{ uri: 'https://www.google.com/maps' }} />
+  </View>
+);
+
+const HistoryScreen = () => (
+  <View style={styles.screen}>
+    <Text>💬 Historial</Text>
+  </View>
+);
+
+const ProfileScreen = () => (
+  <View style={styles.screen}>
+    <Text>👤 Perfil</Text>
+  </View>
+);
+
+const ParkingScreen = () => {
+  const [activeTab, setActiveTab] = useState("list");
+
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={styles.submenu}>
+        <Button
+          title="🅿️ Lista"
+          onPress={() => setActiveTab("list")}
+          color={activeTab === "list" ? "#007bff" : "gray"}
+        />
+        <Button
+          title="New parking"
+          onPress={() => setActiveTab("create")}
+          color={activeTab === "create" ? "#007bff" : "gray"}
+        />
+      </View>
+
+      {activeTab === "list" ? <ParkingList /> : <RegisterParking />}
+    </View>
+  );
+};
 
 const Dashboard = ({ navigation }) => {
   const { user } = useAuth();
   const dispatch = useDispatch();
 
-  const handleLogout = () => {
-    AsyncStorage.removeItem("access_token");
+  const handleLogout = async () => {
+    await AsyncStorage.removeItem("access_token");
     dispatch(logout());
-    navigation.navigate('Login')
-  }
-
-  const ExploreScreen = () => (
-    <View style={styles.container}>
-      <WebView
-          style={{ flex: 1 }}
-          source={{ uri: 'https://www.google.com/maps' }}
-      />
-    </View>
-  )
-
-  const ParkingScreen = () => (
-//    <View style={styles.screen}>
-//      <Text>🔎 Search</Text>
-//    </View>
-    navigation.replace('Parking')
-  )
-
-  const ProfileScreen = () => (
-    <View style={styles.screen}>
-      <Text>👤 Profile</Text>
-    </View>
-  )
-
-  const HistoryScreen = () => (
-    <View style={styles.screen}>
-      <Text>💬 History</Text>
-    </View>
-  )
+    navigation.navigate('Login');
+  };
 
   return (
     <Tab.Navigator
@@ -56,7 +70,6 @@ const Dashboard = ({ navigation }) => {
         headerShown: false,
         tabBarIcon: ({ color, size }) => {
           let icon;
-
           switch (route.name) {
             case 'Explore':
               icon = faCompass;
@@ -71,7 +84,6 @@ const Dashboard = ({ navigation }) => {
               icon = faHouse;
               break;
           }
-
           return <FontAwesomeIcon icon={icon} size={size} color={color} />;
         },
         tabBarActiveTintColor: '#0064ff',
@@ -80,7 +92,7 @@ const Dashboard = ({ navigation }) => {
     >
       <Tab.Screen name="Explore" component={ExploreScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
-      <Tab.Screen name="Parkings" component={ParkingStack} />
+      <Tab.Screen name="Parkings" component={ParkingScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );
@@ -88,8 +100,14 @@ const Dashboard = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  container: {
-      flex: 1,
+  container: { flex: 1 },
+  submenu: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginTop: 10,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: "#ddd",
   },
 });
 
