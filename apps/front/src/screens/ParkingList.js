@@ -21,9 +21,9 @@ const ParkingList = ({ navigation }) => {
     <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']}  style={styles.container}>
       <View>
         <View style={[ styles.row, styles.header ]}>
-            <Text style={styles.cell}>Name</Text>
-            <Text style={styles.cell}>Location</Text>
-            <Text style={styles.cell}>Availability</Text>
+            <Text style={[styles.cell, styles.title]}>NAME</Text>
+            <Text style={[styles.cell, styles.title]}>LOCATION</Text>
+            <Text style={[styles.cell, styles.title]}>AVAILABILITY</Text>
         </View>
         <FlatList
           data={dataGetParkingsRequest?.items}
@@ -45,8 +45,9 @@ const ParkingList = ({ navigation }) => {
 const styles = StyleSheet.create({
     container: { flex: 1, justifyContent: 'space-between', alignItems: 'center' },
     row: { flexDirection: 'row', borderBottomWidth: 1, borderColor: '#ddd' },
-    header: { backgroundColor: '#f2f2f2' },
-    cell: { flex: 1, padding: 10, textAlign: 'center' }
+    header: { backgroundColor: 'transparent' },
+    cell: { flex: 1, padding: 10, textAlign: 'center' },
+    title: { fontWeight: 600, color: '#000' }
 });
 
 export default ParkingList;
