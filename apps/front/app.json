@@ -40,6 +40,15 @@
       "eas": {
         "projectId": "c0b77f8d-c74d-468d-b962-b3372c11c06a"
       }
-    }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "La app necesita tu ubicación incluso en segundo plano",
+          "locationWhenInUsePermission": "La app necesita tu ubicación para registrar un parqueadero"
+        }
+      ]
+    ]
   }
 }

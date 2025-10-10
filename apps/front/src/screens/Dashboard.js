@@ -1,37 +1,96 @@
 import React from 'react'
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native'
+import { View, Text, StyleSheet } from 'react-native'
 import { useAuth } from "../hooks/useAuth.ts"
-import Svg, { Path } from 'react-native-svg'
 import { useDispatch } from "react-redux"
 import { logout } from "../redux/slices/authSlice.ts"
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import HeaderWave from '../components/HeaderWave'
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
+import { faShop, faCompass, faMessage, faHouse } from '@fortawesome/free-solid-svg-icons'
+import { WebView } from 'react-native-webview';
+import ParkingStack from '../navigation/ParkingStack';
+
+const Tab = createBottomTabNavigator();
 
 const Dashboard = ({ navigation }) => {
   const { user } = useAuth();
   const dispatch = useDispatch();
 
   const handleLogout = () => {
-        AsyncStorage.removeItem("access_token");
-        dispatch(logout());
-        navigation.navigate('Login')
+    AsyncStorage.removeItem("access_token");
+    dispatch(logout());
+    navigation.navigate('Login')
   }
 
-  return (
+  const ExploreScreen = () => (
     <View style={styles.container}>
-      <HeaderWave title="Dashboard" handleOnClick={handleLogout} buttonText="Sign up" waveColor="#0064ff"/>
-      <Image source={require('../../assets/logo.png')} style={styles.logo} />
-      <Text style={styles.title}>Bienvenido 🎉</Text>
-      <Text style={styles.subtitle}>{user?.first_name} {user?.last_name}</Text>
+      <WebView
+          style={{ flex: 1 }}
+          source={{ uri: 'https://www.google.com/maps' }}
+      />
     </View>
+  )
+
+  const ParkingScreen = () => (
+//    <View style={styles.screen}>
+//      <Text>🔎 Search</Text>
+//    </View>
+    navigation.replace('Parking')
+  )
+
+  const ProfileScreen = () => (
+    <View style={styles.screen}>
+      <Text>👤 Profile</Text>
+    </View>
+  )
+
+  const HistoryScreen = () => (
+    <View style={styles.screen}>
+      <Text>💬 History</Text>
+    </View>
+  )
+
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarIcon: ({ color, size }) => {
+          let icon;
+
+          switch (route.name) {
+            case 'Explore':
+              icon = faCompass;
+              break;
+            case 'History':
+              icon = faMessage;
+              break;
+            case 'Parkings':
+              icon = faShop;
+              break;
+            case 'Profile':
+              icon = faHouse;
+              break;
+          }
+
+          return <FontAwesomeIcon icon={icon} size={size} color={color} />;
+        },
+        tabBarActiveTintColor: '#0064ff',
+        tabBarInactiveTintColor: 'gray',
+      })}
+    >
+      <Tab.Screen name="Explore" component={ExploreScreen} />
+      <Tab.Screen name="History" component={HistoryScreen} />
+      <Tab.Screen name="Parkings" component={ParkingStack} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f8f9fa' },
-  logo: { width: 150, height: 150, marginBottom: 20, resizeMode: 'contain' },
-  title: { fontSize: 24, fontWeight: 600, marginBottom: 20 },
-  subtitle: { fontSize: 18, fontWeight: 400, margin: 20},
+  screen: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  container: {
+      flex: 1,
+  },
 });
 
 export default Dashboard;

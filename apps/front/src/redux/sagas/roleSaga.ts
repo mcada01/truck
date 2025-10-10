@@ -1,5 +1,5 @@
 import {createRole, deleteRole, getRole, getRoles, updateRole} from '../api';
-import {setLoading} from '../slices/loader.ts';
+import {setLoading} from '../slices/loader';
 import {PayloadAction} from '@reduxjs/toolkit';
 import {PaginateOptions, Role} from '../types';
 import {call, put, takeLatest} from 'redux-saga/effects';
@@ -19,7 +19,7 @@ import {
   updateRoleFailure,
   updateRoleRequest,
   updateRoleSuccess
-} from '../slices/roleSlice.ts';
+} from '../slices/roleSlice';
 
 function* getRolesSaga (action: PayloadAction<PaginateOptions>): Generator<any, void, any> {
   try {

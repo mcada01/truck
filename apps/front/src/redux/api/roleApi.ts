@@ -1,4 +1,4 @@
-import request from './request.ts';
+import request from './request';
 import {Role} from '../types';
 
 export const getRoles = async ({page, offset, search}: { page: number; offset: number; search: string; }) => {

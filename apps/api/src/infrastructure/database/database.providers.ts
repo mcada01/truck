@@ -7,6 +7,16 @@ import { Role } from 'src/domain/entities/role.entity';
 import { Permission } from 'src/domain/entities/permission.entity';
 import { PermissionRole } from 'src/domain/entities/permission_role.entity';
 import { Session } from 'src/domain/entities/session.entity';
+import { Amenity } from 'src/domain/entities/amenity.entity';
+import { Parking } from 'src/domain/entities/parking.entity';
+import { AmenityParking } from 'src/domain/entities/amenity_parking.entity';
+import { LegalDocument } from 'src/domain/entities/legal_document.entity';
+import { UserDocument } from 'src/domain/entities/user_document.entity';
+import { Vehicle } from 'src/domain/entities/vehicle.entity';
+import { Booking } from 'src/domain/entities/booking.entity';
+import { Payment } from 'src/domain/entities/payment.entity';
+import { Collection } from 'src/domain/entities/collection.entity';
+import { Rating } from 'src/domain/entities/rating.entity';
 
 export const databaseProviders = [
   {
@@ -28,6 +38,16 @@ export const databaseProviders = [
           Permission,
           PermissionRole,
           Session,
+          Amenity,
+          Parking,
+          AmenityParking,
+          LegalDocument,
+          UserDocument,
+          Vehicle,
+          Booking,
+          Payment,
+          Collection,
+          Rating,
         ],
         synchronize: true,
         logging: false,

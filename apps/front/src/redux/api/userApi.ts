@@ -1,4 +1,4 @@
-import request from './request.ts';
+import request from './request';
 import {User} from '../types';
 
 export const loginUser = async ({username, password}: { username: string; password: string; }) => {

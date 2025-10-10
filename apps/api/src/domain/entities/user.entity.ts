@@ -7,8 +7,10 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
 import { Role } from './role.entity';
+import { UserDocument } from './user_document.entity';
 
 @Entity({
   name: 'tbl_user',
@@ -44,8 +46,13 @@ export class User extends BaseEntity {
   deletedAt?: Date;
   @Column({ name: 'idRole' })
   idRole: number;
+  @Column({ type: 'boolean', nullable: true, default: false })
+  isBlocked: boolean;
 
   @ManyToOne(() => Role)
   @JoinColumn({ name: 'idRole' })
   role: Role;
+
+  @OneToMany(() => UserDocument, (userDocument) => userDocument.user)
+  usersDocuments: UserDocument[];
 }

@@ -5,8 +5,9 @@ import { Linking } from 'react-native';
 import Login from '../screens/Login';
 import Dashboard from '../screens/Dashboard';
 import Register from '../screens/Register';
-import ForgotPassword from '../screens/ForgotPassword'
-import RecoverPassword from '../screens/RecoverPassword'
+import ForgotPassword from '../screens/ForgotPassword';
+import RecoverPassword from '../screens/RecoverPassword';
+import RegisterParking from '../screens/RegisterParking';
 
 const Stack = createNativeStackNavigator();
 
@@ -32,6 +33,7 @@ const Router = () => {
         <Stack.Screen name="Register" component={Register} options={{ headerShown: false }} />
         <Stack.Screen name="ForgotPassword" component={ForgotPassword} options={{ headerShown: false }} />
         <Stack.Screen name="RecoverPassword" component={RecoverPassword} options={{ headerShown: false }} />
+        <Stack.Screen name="Parking" component={RegisterParking} options={{ headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

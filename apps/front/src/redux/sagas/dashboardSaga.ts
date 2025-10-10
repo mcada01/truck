@@ -1,7 +1,7 @@
-import {setLoading} from '../slices/loader.ts';
+import {setLoading} from '../slices/loader';
 import {PayloadAction} from '@reduxjs/toolkit';
 import {call, put, takeLatest} from 'redux-saga/effects';
-import {getDashboardByCommuneFailure, getDashboardByCommuneRequest, getDashboardByCommuneSuccess, getDashboardFailure, getDashboardRequest, getDashboardSuccess} from '../slices/dashboardSlice.ts';
+import {getDashboardByCommuneFailure, getDashboardByCommuneRequest, getDashboardByCommuneSuccess, getDashboardFailure, getDashboardRequest, getDashboardSuccess} from '../slices/dashboardSlice';
 import {getDashboard, getDashboardByCommune} from '../api';
 
 function* getDashboardSaga (

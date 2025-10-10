@@ -9,6 +9,16 @@ import { PermissionModule } from './infrastructure/modules/permission.module';
 import { PermissionRoleModule } from './infrastructure/modules/permission_role.module';
 import { SessionModule } from './infrastructure/modules/session.module';
 import { MailService } from './domain/services/mail.service';
+import { AmenityModule } from './infrastructure/modules/amenity.module';
+import { ParkingModule } from './infrastructure/modules/parking.module';
+import { AmenityParkingModule } from './infrastructure/modules/amenity_parking.module';
+import { LegalDocumentModule } from './infrastructure/modules/legal_document.module';
+import { UserDocumentModule } from './infrastructure/modules/user_document.module';
+import { VehicleModule } from './infrastructure/modules/vehicle.module';
+import { BookingModule } from './infrastructure/modules/booking.module';
+import { PaymentModule } from './infrastructure/modules/payment.module';
+import { CollectionModule } from './infrastructure/modules/collection.module';
+import { RatingModule } from './infrastructure/modules/rating.module';
 
 @Module({
   imports: [
@@ -22,6 +32,16 @@ import { MailService } from './domain/services/mail.service';
     PermissionModule,
     PermissionRoleModule,
     SessionModule,
+    AmenityModule,
+    ParkingModule,
+    AmenityParkingModule,
+    LegalDocumentModule,
+    UserDocumentModule,
+    VehicleModule,
+    BookingModule,
+    PaymentModule,
+    CollectionModule,
+    RatingModule,
   ],
   providers: [AppService, MailService],
 })

@@ -1,5 +1,5 @@
 import {createPermission, deletePermission, getPermission, getPermissions, updatePermission} from '../api';
-import {setLoading} from '../slices/loader.ts';
+import {setLoading} from '../slices/loader';
 import {PayloadAction} from '@reduxjs/toolkit';
 import {PaginateOptions, Permission} from '../types';
 import {call, put, takeLatest} from 'redux-saga/effects';
@@ -19,7 +19,7 @@ import {
   updatePermissionFailure,
   updatePermissionRequest,
   updatePermissionSuccess
-} from '../slices/permissionSlice.ts';
+} from '../slices/permissionSlice';
 
 function* getPermissionsSaga (action: PayloadAction<PaginateOptions>): Generator<any, void, any> {
   try {
