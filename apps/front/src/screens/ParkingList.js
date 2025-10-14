@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { View, Text, Button, StyleSheet, FlatList } from 'react-native';
 import { useDispatch, useSelector } from "react-redux";
 import { LinearGradient } from 'expo-linear-gradient';
-import { getParkingsRequest } from "../redux/slices/parkingSlice.ts";
+import { getParkingsRequest } from "../redux/slices/parkingSlice";
 
 const ParkingList = ({ navigation }) => {
     const dispatch = useDispatch();

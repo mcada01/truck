@@ -76,7 +76,6 @@ export class RoleController {
       page,
       offset,
       order: { idRole: 'DESC' },
-      relations: ['account'],
       where: [
         ...(search !== null && search !== undefined && search != ''
           ? [
@@ -122,7 +121,6 @@ export class RoleController {
   @Get('/:id')
   public async findOne(@Response() res, @Param() param) {
     const role = await this._service.findOne({
-      relations: ['account'],
       where: { idRole: param.id },
     });
 

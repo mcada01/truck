@@ -76,6 +76,7 @@ constructor(
       page,
       offset,
       order: { idParking: 'DESC' },
+      relations: ['amenitiesParkings'],
       where: [
         ...(search !== null && search !== undefined && search != ''
           ? [
@@ -122,6 +123,7 @@ constructor(
   public async findOne(@Response() res, @Param() param) {
     const parking = await this._service.findOne({
       where: { idParking: param.id },
+      relations: ['amenitiesParkings'],
     });
 
     if (parking) return res.status(HttpStatus.OK).json(parking);

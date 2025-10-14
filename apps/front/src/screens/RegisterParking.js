@@ -9,10 +9,10 @@ import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path } from 'react-native-svg'
 import { faCircleXmark, faWifi, faRestroom, faBed, faPaw } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
-import { createParkingRequest, createParkingReset } from "../redux/slices/parkingSlice.ts"
-import { addAlert } from "../redux/slices/alertSlice.ts"
+import { createParkingRequest, createParkingReset } from "../redux/slices/parkingSlice"
+import { addAlert } from "../redux/slices/alertSlice"
 import HeaderWave from '../components/HeaderWave'
-import { getAmenitiesRequest } from "../redux/slices/amenitySlice.ts"
+import { getAmenitiesRequest } from "../redux/slices/amenitySlice"
 
 const RegisterParking = ({navigation}) => {
     const dispatch = useDispatch();

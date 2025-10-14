@@ -5,8 +5,8 @@ import Svg, { Path } from 'react-native-svg'
 import HeaderWave from '../components/HeaderWave'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useDispatch, useSelector } from "react-redux"
-import { recoverPasswordRequest, recoverPasswordReset } from "../redux/slices/userSlice.ts"
-import { addAlert } from "../redux/slices/alertSlice.ts"
+import { recoverPasswordRequest, recoverPasswordReset } from "../redux/slices/userSlice"
+import { addAlert } from "../redux/slices/alertSlice"
 
 const RecoverPassword = ({ navigation }) => {
   const [password, setPassword] = useState("");

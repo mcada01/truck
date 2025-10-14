@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Button } from 'react-native';
-import { useAuth } from "../hooks/useAuth.ts";
+import { useAuth } from "../hooks/useAuth";
 import { useDispatch } from "react-redux";
-import { logout } from "../redux/slices/authSlice.ts";
+import { logout } from "../redux/slices/authSlice";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
@@ -10,6 +10,8 @@ import { faShop, faCompass, faMessage, faHouse } from '@fortawesome/free-solid-s
 import { WebView } from 'react-native-webview';
 import ParkingList from './ParkingList';
 import RegisterParking from './RegisterParking';
+import DriverList from './DriverList';
+import RegisterDriver from './RegisterDriver'
 
 const Tab = createBottomTabNavigator();
 
@@ -25,28 +27,47 @@ const HistoryScreen = () => (
   </View>
 );
 
-const ProfileScreen = () => (
-  <View style={styles.screen}>
-    <Text>👤 Perfil</Text>
-  </View>
-);
+const ProfileScreen = () => {
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState("list");
+
+  return (
+      <View style={{ flex: 1 }}>
+        <View style={styles.submenu}>
+          <Button
+            title="🅿️ List"
+            onPress={() => setActiveTab("list")}
+            color={activeTab === "list" ? "#007bff" : "gray"}
+          />
+          <Button
+            title="Add documents and vehicle"
+            onPress={() => setActiveTab("create")}
+            color={activeTab === "create" ? "#007bff" : "gray"}
+          />
+        </View>
+
+        {activeTab === "list" ? <DriverList /> : <RegisterDriver />}
+      </View>
+  );
+};
 
 const ParkingScreen = () => {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("list");
 
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.submenu}>
         <Button
-          title="🅿️ Lista"
+          title="🅿️ List"
           onPress={() => setActiveTab("list")}
           color={activeTab === "list" ? "#007bff" : "gray"}
         />
-        <Button
+        {user?.role?.name === 'Super Admin' && <Button
           title="New parking"
           onPress={() => setActiveTab("create")}
           color={activeTab === "create" ? "#007bff" : "gray"}
-        />
+        />}
       </View>
 
       {activeTab === "list" ? <ParkingList /> : <RegisterParking />}
@@ -55,7 +76,6 @@ const ParkingScreen = () => {
 };
 
 const Dashboard = ({ navigation }) => {
-  const { user } = useAuth();
   const dispatch = useDispatch();
 
   const handleLogout = async () => {

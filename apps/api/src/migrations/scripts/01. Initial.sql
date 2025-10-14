@@ -26,6 +26,48 @@ END;
 
 END IF;
 
+BEGIN --Role admin parking
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_role"
+    WHERE
+        "name" = 'Admin parking'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_role"(name, description)
+VALUES
+    (
+        'Admin parking',
+        'Administra los parqueaderos'
+    );
+
+END;
+
+END IF;
+
+BEGIN --Role driver
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_role"
+    WHERE
+        "name" = 'Driver'
+) THEN BEGIN
+INSERT INTO
+    public."tbl_role"(name, description)
+VALUES
+    (
+        'Driver',
+        'Administra los conductores'
+    );
+
+END;
+
+END IF;
+
 --Permissions
 IF NOT EXISTS (
     SELECT
@@ -808,6 +850,40 @@ FROM
     LEFT OUTER JOIN public."tbl_permissionRole" PR ON P."idPermission" = PR."idPermission"
 WHERE
     PR."idPermissionRole" IS NULL;
+
+END;
+
+END IF;
+
+--Permissions role Driver
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permissionRole"
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permissionRole"("idPermission", "idRole")
+SELECT
+    P."idPermission",
+    (
+        SELECT
+            "idRole"
+        FROM
+            public."tbl_role"
+        WHERE
+            "name" = 'Driver'
+    )
+FROM
+    public."tbl_permission" P
+    LEFT OUTER JOIN public."tbl_permissionRole" PR ON P."idPermission" = PR."idPermission"
+WHERE
+    PR."idPermissionRole" IS null and P.key in (
+   'create-user', 'read-user', 'update-user',
+   'create-legalDocument', 'read-legalDocument', 'update-legalDocument', 'delete-legalDocument',
+   'create-vehicle', 'read-vehicle', 'update-vehicle', 'delete-vehicle',
+   'create-booking', 'read-booking', 'update-booking',
+   'create-rating', 'see-dashboard', 'see-menu');
 
 END;
 
