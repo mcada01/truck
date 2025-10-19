@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
-import { View, Text, Button, StyleSheet, FlatList } from 'react-native';
+import { View, Text, Button, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { useDispatch, useSelector } from "react-redux";
 import { LinearGradient } from 'expo-linear-gradient';
+import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import { faFile } from '@fortawesome/free-solid-svg-icons';
 import { getUsersRequest } from '../redux/slices/userSlice';
 
 const DriverList = ({ navigation }) => {
     const dispatch = useDispatch();
-
     const { dataGetUsersRequest } = useSelector((state) => state.users);
 
     useEffect(() => {
@@ -23,7 +24,8 @@ const DriverList = ({ navigation }) => {
         <View style={[ styles.row, styles.header ]}>
             <Text style={[styles.cell, styles.title]}>NAME</Text>
             <Text style={[styles.cell, styles.title]}>EMAIL</Text>
-            <Text style={[styles.cell, styles.title]}>ADDRESS</Text>
+            <Text style={[styles.cell, styles.title]}>VEHICLE</Text>
+            <Text style={[styles.cell, styles.title]}>DOCS</Text>
         </View>
         <FlatList
           data={dataGetUsersRequest?.items?.filter(item => item.role.name === 'Driver')}
@@ -32,7 +34,13 @@ const DriverList = ({ navigation }) => {
             <View style={styles.row}>
                 <Text style={styles.cell}>{item.first_name} {item.last_name}</Text>
                 <Text style={styles.cell}>{item.email_address}</Text>
-                <Text style={styles.cell}>{item.phone_number}</Text>
+                <Text style={styles.cell}>{item.vehicle || 'No asignado'}</Text>
+                <TouchableOpacity
+                  style={styles.iconButton}
+                  onPress={() => navigation.navigate("RegisterDriver", { driver: item })}
+                >
+                  <FontAwesomeIcon icon={faFile} size={22} />
+                </TouchableOpacity>
             </View>
           )}
         />
@@ -42,11 +50,16 @@ const DriverList = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-    container: { flex: 1, justifyContent: 'flex-start', alignItems: 'stretch', width: '100%' },
+    container: { marginTop: 40, flex: 1, justifyContent: 'flex-start', alignItems: 'stretch', width: '100%' },
     row: { flexDirection: 'row', borderBottomWidth: 1, borderColor: '#ddd', width: '100%' },
     header: { backgroundColor: 'transparent' },
     cell: { flex: 1, padding: 10, textAlign: 'center' },
-    title: { fontWeight: 600, color: '#000' }
+    title: { fontWeight: 600, color: '#000' },
+    iconButton: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+    },
 });
 
 export default DriverList;

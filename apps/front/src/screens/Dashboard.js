@@ -6,7 +6,7 @@ import { logout } from "../redux/slices/authSlice";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
-import { faShop, faCompass, faMessage, faHouse } from '@fortawesome/free-solid-svg-icons';
+import { faShop, faCompass, faMessage, faHouse, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import { WebView } from 'react-native-webview';
 import ParkingList from './ParkingList';
 import RegisterParking from './RegisterParking';
@@ -27,26 +27,10 @@ const HistoryScreen = () => (
   </View>
 );
 
-const ProfileScreen = () => {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState("list");
-
+const ProfileScreen = ({ navigation }) => {
   return (
       <View style={{ flex: 1 }}>
-        <View style={styles.submenu}>
-          <Button
-            title="🅿️ List"
-            onPress={() => setActiveTab("list")}
-            color={activeTab === "list" ? "#007bff" : "gray"}
-          />
-          <Button
-            title="Add documents and vehicle"
-            onPress={() => setActiveTab("create")}
-            color={activeTab === "create" ? "#007bff" : "gray"}
-          />
-        </View>
-
-        {activeTab === "list" ? <DriverList /> : <RegisterDriver />}
+        <DriverList navigation={navigation}/>
       </View>
   );
 };
@@ -75,14 +59,24 @@ const ParkingScreen = () => {
   );
 };
 
-const Dashboard = ({ navigation }) => {
+const LogoutScreen = ({ navigation }) => {
   const dispatch = useDispatch();
 
   const handleLogout = async () => {
     await AsyncStorage.removeItem("access_token");
     dispatch(logout());
-    navigation.navigate('Login');
+    navigation.replace('Login');
   };
+
+  return (
+    <View style={styles.screen}>
+      <Text style={{ marginBottom: 10 }}>¿Quieres cerrar sesión?</Text>
+      <Button title="Cerrar sesión" onPress={handleLogout} color="red" />
+    </View>
+  );
+};
+
+const Dashboard = ({ navigation }) => {
 
   return (
     <Tab.Navigator
@@ -103,6 +97,9 @@ const Dashboard = ({ navigation }) => {
             case 'Profile':
               icon = faHouse;
               break;
+            case 'Logout':
+              icon = faRightFromBracket;
+              break;
           }
           return <FontAwesomeIcon icon={icon} size={size} color={color} />;
         },
@@ -114,17 +111,19 @@ const Dashboard = ({ navigation }) => {
       <Tab.Screen name="History" component={HistoryScreen} />
       <Tab.Screen name="Parkings" component={ParkingScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
+      <Tab.Screen name="Logout" component={LogoutScreen} />
     </Tab.Navigator>
   );
 };
 
 const styles = StyleSheet.create({
   screen: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  container: { flex: 1 },
+  container: { marginTop: 40, flex: 1 },
   submenu: {
     flexDirection: "row",
-    justifyContent: "space-around",
-    marginTop: 10,
+    justifyContent: "space-between",
+    marginTop: 30,
+    marginHorizontal: 20,
     paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: "#ddd",

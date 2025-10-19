@@ -1,24 +1,55 @@
 import React, { useState, useEffect } from 'react'
-import { useAuth } from "../hooks/useAuth";
-import { View, Text } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient'
+import Svg, { Path } from 'react-native-svg'
+import { Button } from "react-native-paper"
 
-const RegisterDriver = ({navigation}) => {
-    const { user } = useAuth();
+const RegisterDriver = ({ route, navigation }) => {
+    const { driver } = route.params || {};
 
-    return (<>
-        <Text>👤 Driver</Text>
-        <Text>Name: {user.first_name} {user.last_name}</Text>
-        <Text>Email: {user.email_address}</Text>
-        <Text>Email: {user.phone_number}</Text>
-        <View>
-            <Text>💬 Documents</Text>
+    if (!driver) return <Text>No driver data received</Text>;
 
-        </View>
-        <View>
-            <Text>💬 Vehicle</Text>
+    const handleSave = () => { }
 
-        </View>
-    </>)
+    return (
+        <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>
+            <View style={{ padding: 20 }}>
+              <Text style={{ fontSize: 20 }}>👤 Driver</Text>
+
+              <Text>Name: {driver.first_name} {driver.last_name}</Text>
+              <Text>Email: {driver.email_address}</Text>
+              <Text>Phone: {driver.phone_number || "No registrado"}</Text>
+
+              <View style={{ marginTop: 20 }}>
+                <Text style={{ fontWeight: "bold", fontSize: 20 }}>📄 Documents</Text>
+              </View>
+
+              <View style={{ marginTop: 20 }}>
+                <Text style={{ fontWeight: "bold", fontSize: 20 }}>🚗 Vehicle</Text>
+              </View>
+            </View>
+            <Pressable
+                style={styles.buttonSave}
+                onPress={handleSave}>
+                <Text style={styles.textButton}>Update documents and vehicle</Text>
+            </Pressable>
+        </LinearGradient>
+    );
 }
+
+const styles = StyleSheet.create({
+    container: { flex: 1, justifyContent: 'flex-start' },
+    buttonSave: {
+        marginVertical: 30,
+        alignItems: 'center',
+        paddingVertical: 12,
+        paddingHorizontal: 32,
+        borderRadius: 10,
+        elevation: 3,
+        backgroundColor: '#0064ff',
+        width: 'auto',
+        alignSelf: 'center',
+    },
+});
 
 export default RegisterDriver
