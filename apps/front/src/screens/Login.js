@@ -5,8 +5,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faCircleUser } from '@fortawesome/free-solid-svg-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useDispatch, useSelector } from "react-redux";
-import { loginRequest, loginReset } from "../redux/slices/userSlice.ts";
-import { addAlert } from "../redux/slices/alertSlice.ts";
+import { loginRequest, loginReset } from "../redux/slices/userSlice";
+import { addAlert } from "../redux/slices/alertSlice";
 
 const { width, height } = Dimensions.get('window');
 

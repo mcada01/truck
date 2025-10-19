@@ -4,8 +4,8 @@ import Svg, { Path } from 'react-native-svg'
 import HeaderWave from '../components/HeaderWave'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useDispatch, useSelector } from "react-redux"
-import { forgotPasswordRequest, forgotPasswordReset } from "../redux/slices/userSlice.ts"
-import { addAlert } from "../redux/slices/alertSlice.ts"
+import { forgotPasswordRequest, forgotPasswordReset } from "../redux/slices/userSlice"
+import { addAlert } from "../redux/slices/alertSlice"
 import {validateEmail} from "../utils/functions"
 
 const ForgotPassword = ({ navigation }) => {

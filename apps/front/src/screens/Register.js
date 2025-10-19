@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity } from "react-native"
+import { Dropdown } from 'react-native-element-dropdown'
 import Icon from 'react-native-vector-icons/FontAwesome'
 import { RadioButton, TextInput as PaperTextInput, Button } from "react-native-paper"
 import { DatePickerModal } from "react-native-paper-dates"
@@ -8,8 +9,9 @@ import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path } from 'react-native-svg'
 import { faCircleXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
-import { createUserRequest, createUserReset } from "../redux/slices/userSlice.ts"
-import { addAlert } from "../redux/slices/alertSlice.ts"
+import { createUserRequest, createUserReset } from "../redux/slices/userSlice"
+import { getRolesRequest } from '../redux/slices/roleSlice'
+import { addAlert } from "../redux/slices/alertSlice"
 import HeaderWave from '../components/HeaderWave'
 
 const Register = ({navigation}) => {
@@ -22,6 +24,7 @@ const Register = ({navigation}) => {
     const [gender, setGender] = useState("male");
     const [password2, setPassword2] = useState("");
     const [username2, setUsername2] = useState("");
+    const [role, setRole] = useState("");
     const [isChecked, setIsChecked] = useState(false);
     const [open, setOpen] = useState(false);
     const [day, setDay] = useState(null);
@@ -30,6 +33,7 @@ const Register = ({navigation}) => {
 
     const dispatch = useDispatch();
 
+    const { dataGetRolesRequest } = useSelector((state) => state.roles);
     const { dataCreateUserRequest, errorLoginRequest, dataErrorCreateUserRequest, errorCreateUserRequest } = useSelector((state) => state.users);
 
     const AddUser = () => {
@@ -44,7 +48,7 @@ const Register = ({navigation}) => {
             purchase_parking_pass: null,
             gender: gender,
             birthdate: year && month && day ? `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}` : null,
-            idRole: 1
+            idRole: Number(role),
         }
 
         dispatch(createUserRequest(objData));
@@ -80,6 +84,14 @@ const Register = ({navigation}) => {
           dispatch(createUserReset());
         }
     }, [errorCreateUserRequest]);
+
+    useEffect(() => {
+        dispatch(getRolesRequest({
+          page: 1,
+          offset: 20,
+          search: "",
+        }))
+    }, [])
 
     const validateDate = (date) => {
         const dateObj = new Date(`${date}T00:00:00`);
@@ -120,6 +132,11 @@ const Register = ({navigation}) => {
 
         if (!username2?.trim()) {
             setErrorMessage('⚠️ Username is required');
+            return;
+        }
+
+        if (!role) {
+            setErrorMessage('⚠️ Role is required');
             return;
         }
 
@@ -269,6 +286,20 @@ const Register = ({navigation}) => {
                     spellCheck={false}
                     placeholder="Username"
                     placeholderTextColor="white"/>
+                <Dropdown
+                    style={styles.dropdown}
+                    placeholderStyle={styles.placeholderDropdown}
+                    selectedTextStyle={styles.selectedTextDropdown}
+                    data={dataGetRolesRequest?.items}
+                    maxHeight={300}
+                    labelField="name"
+                    valueField="idRole"
+                    placeholder="Select role..."
+                    value={role}
+                    onChange={(item) => {
+                        setRole(item.idRole)
+                    }}
+                />
                 <View style={styles.radioGroup}>
                   <Text style={styles.label}>Birthdate:</Text>
                   <TextInput
@@ -374,6 +405,9 @@ const styles = StyleSheet.create({
     day: { width: 50 },
     month: { width: 50 },
     year: { width: 70 },
+    dropdown: { height: 50, backgroundColor: '#007bffa3', marginBottom: 10 },
+    placeholderDropdown: { color: "white", paddingHorizontal: 10 },
+    selectedTextDropdown: {  color: "white", paddingHorizontal: 10, textAlign: "center" }
 });
 
 export default Register
