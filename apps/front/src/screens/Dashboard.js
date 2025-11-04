@@ -35,7 +35,7 @@ const ProfileScreen = ({ navigation }) => {
   );
 };
 
-const ParkingScreen = () => {
+const ParkingScreen = ({ navigation }) => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("list");
 
@@ -54,7 +54,7 @@ const ParkingScreen = () => {
         />}
       </View>
 
-      {activeTab === "list" ? <ParkingList /> : <RegisterParking />}
+      {activeTab === "list" ? <ParkingList navigation={navigation}/> : <RegisterParking setActiveTab={setActiveTab}/>}
     </View>
   );
 };
@@ -70,8 +70,8 @@ const LogoutScreen = ({ navigation }) => {
 
   return (
     <View style={styles.screen}>
-      <Text style={{ marginBottom: 10 }}>¿Quieres cerrar sesión?</Text>
-      <Button title="Cerrar sesión" onPress={handleLogout} color="red" />
+      <Text style={{ marginBottom: 10 }}>Do you want to log out?</Text>
+      <Button title="Log out" onPress={handleLogout} color="red" />
     </View>
   );
 };

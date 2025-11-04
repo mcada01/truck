@@ -14,7 +14,7 @@ import { addAlert } from "../redux/slices/alertSlice"
 import HeaderWave from '../components/HeaderWave'
 import { getAmenitiesRequest } from "../redux/slices/amenitySlice"
 
-const RegisterParking = ({navigation}) => {
+const RegisterParking = ({setActiveTab}) => {
     const dispatch = useDispatch();
     const [errorMessage, setErrorMessage] = useState('');
     const [name, setName] = useState("");
@@ -147,13 +147,13 @@ const RegisterParking = ({navigation}) => {
               addAlert({
                 id: Date.now(),
                 type: "success",
-                title: "Success",
-                message: "✅ Parking created",
+                title: "✅ Success",
+                message: "Parking created",
                 timeout: 3000,
               })
           );
           setTimeout(() => {
-            navigation.replace('ParkingList');
+            setActiveTab("list");
           }, 100);
         }
     }, [dataCreateParkingRequest]);

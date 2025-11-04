@@ -7,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useDispatch, useSelector } from "react-redux";
 import { loginRequest, loginReset } from "../redux/slices/userSlice";
 import { addAlert } from "../redux/slices/alertSlice";
+import ModalTerms from '../components/ModalTerms'
 
 const { width, height } = Dimensions.get('window');
 
@@ -16,6 +17,7 @@ const Login = ({navigation}) => {
     const [errorMessage, setErrorMessage] = useState('');
     const [loading, setLoading] = useState(false);
     const [isChecked, setIsChecked] = useState(false);
+    const [showTermsModal, setShowTermsModal] = useState(false);
 
     const dispatch = useDispatch();
 
@@ -74,6 +76,9 @@ const Login = ({navigation}) => {
     }, [errorLoginRequest]);
 
     return (
+        <>
+            <ModalTerms setShowTermsModal={setShowTermsModal} showTermsModal={showTermsModal} />
+
             <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>
                 <FontAwesomeIcon icon={faCircleUser} size={100} style={[styles.icon]} color="#007bffa3" />
 
@@ -98,14 +103,18 @@ const Login = ({navigation}) => {
                     spellCheck={false}
                 />
 
-                {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
+                {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
 
-                <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
-                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                <View style={{ flexDirection: "row", justifyContent: "center" }}>
+                    <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
                         <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
-                        <Text style={{ marginLeft: 20 }}>Accept Terms and Conditions</Text>
-                    </View>
-                </TouchableOpacity>
+                    </TouchableOpacity>
+                    <Text style={{ marginLeft: 20 }}>Accept </Text>
+                    <Text
+                        style={{ textDecorationLine: 'underline', fontWeight: 'bold' }}
+                        onPress={() => setShowTermsModal(true)}
+                    >Terms and Conditions</Text>
+                </View>
 
                 <TouchableOpacity style={styles.button} onPress={handleLogin}>
                     <Text style={styles.buttonText}>Sign in</Text>
@@ -119,7 +128,7 @@ const Login = ({navigation}) => {
                 </View>
 
                 <TouchableOpacity onPress={handleForgotPassword} style={{marginTop: height * 0.02, alignItems: "center"}}>
-                    <Text style={{textDecoration: 'underline'}}>Forgot your password?</Text>
+                    <Text style={{textDecorationLine: 'underline', fontWeight: 'bold'}}>Forgot your password?</Text>
                 </TouchableOpacity>
 
                 {loading && (
@@ -128,6 +137,7 @@ const Login = ({navigation}) => {
                     </View>
                 )}
             </LinearGradient>
+        </>
         );
     };
 
@@ -165,6 +175,7 @@ const Login = ({navigation}) => {
         fontWeight: "600",
         color: "#007bff",
         textAlign: "center",
+        textDecorationLine: 'underline'
       },
       check: {
         flexDirection: "row",

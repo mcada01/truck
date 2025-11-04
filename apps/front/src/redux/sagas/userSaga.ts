@@ -71,18 +71,11 @@ function* loginSaga(action: PayloadAction<Login>): Generator<any, void, any> {
       yield put(loginSuccess(user));
       yield put(setLoading(false));
     } else {
-      yield put(loginFailure("No tienes permisos asociados"));
+      yield put(loginFailure("You haven't associated permissions"));
       yield put(setLoading(false));
     }
   } catch (error: any) {
-    let message = error.message;
-    if (error.response) {
-      const { status, data } = error.response;
-      if (status === 401 && data.message === "Invalid username or password") {
-        message = "Usuario o contraseña invalido";
-      }
-    }
-    yield put(loginFailure(message));
+    yield put(loginFailure(error?.response?.data?.message || error.message));
     yield put(setLoading(false));
   }
 }
@@ -96,14 +89,7 @@ function* forgotPasswordSaga(
     yield put(forgotPasswordSuccess(response));
     yield put(setLoading(false));
   } catch (error: any) {
-    let message = error.message;
-    if (error.response) {
-      const { status, data } = error.response;
-      if (status === 403 && data.message === "User not registered") {
-        message = "Usuario no registrado";
-      }
-    }
-    yield put(forgotPasswordFailure(message));
+    yield put(forgotPasswordFailure(error?.response?.data?.message || error.message));
     yield put(setLoading(false));
   }
 }
@@ -117,17 +103,7 @@ function* recoverPasswordSaga(
     yield put(recoverPasswordSuccess(response));
     yield put(setLoading(false));
   } catch (error: any) {
-    let message = error.message;
-    if (error.response) {
-      const { status, data } = error.response;
-      if (status === 404 && data.message === "Token not exist") {
-        message = "Token no existe";
-      }
-      if (status === 403 && data.message === "User not registered") {
-        message = "Usuario no registrado";
-      }
-    }
-    yield put(recoverPasswordFailure(message));
+    yield put(recoverPasswordFailure(error?.response?.data?.message || error.message));
     yield put(setLoading(false));
   }
 }
@@ -141,17 +117,7 @@ function* changePasswordSaga(
     yield put(changePasswordSuccess(response));
     yield put(setLoading(false));
   } catch (error: any) {
-    let message = error.message;
-    if (error.response) {
-      const { status, data } = error.response;
-      if (status === 400 && data.message === "User password do not match") {
-        message = "La contraseña de usuario no coincide";
-      }
-      if (status === 403 && data.message === "User not registered") {
-        message = "Usuario no registrado";
-      }
-    }
-    yield put(changePasswordFailure(message));
+    yield put(changePasswordFailure(error?.response?.data?.message || error.message));
     yield put(setLoading(false));
   }
 }
@@ -179,11 +145,11 @@ function* restoreLoginSaga(
       yield put(setLoading(false));
     } else {
       yield put(setPermissions([]));
-      yield put(restoreLoginFailure("No tienes permisos asociados"));
+      yield put(restoreLoginFailure("You haven't associated permissions"));
       yield put(setLoading(false));
     }
   } catch (error: any) {
-    yield put(restoreLoginFailure(error.message));
+    yield put(restoreLoginFailure(error?.response?.data?.message || error.message));
     yield put(setPermissions([]));
     yield put(setLoading(false));
   }
@@ -226,29 +192,7 @@ function* createUsersSaga(
     yield put(createUserSuccess(users));
     yield put(setLoading(false));
   } catch (error: any) {
-    let message = error.message;
-    if (error.response) {
-      const { status, data } = error.response;
-      if (
-        status === 409 &&
-        data.message === "This email already exists to other user."
-      ) {
-        message = "Este correo electrónico ya existe para otro usuario.";
-      }
-      if (
-        status === 409 &&
-        data.message === "This name already exists to other user."
-      ) {
-        message = "Este nombre ya existe para otro usuario.";
-      }
-      if (
-        status === 409 &&
-        data.message === "This phone number already exists to other user."
-      ) {
-        message = "Este número de teléfono ya existe para otro usuario.";
-      }
-    }
-    yield put(createUserFailure(message));
+    yield put(createUserFailure(error?.response?.data?.message || error.message));
     yield put(setLoading(false));
   }
 }
@@ -262,35 +206,7 @@ function* updateUsersSaga(
     yield put(updateUserSuccess(users));
     yield put(setLoading(false));
   } catch (error: any) {
-    let message = error.message;
-    if (error.response) {
-      const { status, data } = error.response;
-      if (
-        status === 409 &&
-        data.message === "This email already exists to other user."
-      ) {
-        message = "Este correo electrónico ya existe para otro usuario.";
-      }
-      if (
-        status === 409 &&
-        data.message === "This document already exists to other user."
-      ) {
-        message = "Este documento ya existe para otro usuario.";
-      }
-      if (
-        status === 409 &&
-        data.message === "This name already exists to other user."
-      ) {
-        message = "Este nombre ya existe para otro usuario.";
-      }
-      if (
-        status === 409 &&
-        data.message === "This phone number already exists to other user."
-      ) {
-        message = "Este número de teléfono ya existe para otro usuario.";
-      }
-    }
-    yield put(updateUserFailure(message));
+    yield put(updateUserFailure(error?.response?.data?.message || error.message));
     yield put(setLoading(false));
   }
 }

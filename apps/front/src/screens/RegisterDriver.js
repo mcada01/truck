@@ -5,11 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 const RegisterDriver = ({ route }) => {
   const { driver } = route.params || {};
-  const [isDocsOpen, setIsDocsOpen] = useState(false);
   const [showVehicle, setShowVehicle] = useState(false);
-  const [licenseImage, setLicenseImage] = useState(null);
-  const [insuranceImage, setInsuranceImage] = useState(null);
-  const [propertyCardImage, setPropertyCardImage] = useState(null);
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [year, setYear] = useState(null);
@@ -17,83 +13,8 @@ const RegisterDriver = ({ route }) => {
 
   if (!driver) return <Text>No driver data received</Text>;
 
-  const pickImage = async (image) => {
-
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      alert('Se requieren permisos para acceder a la galería.');
-      return;
-    }
-
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [4, 3],
-      quality: 0.7,
-    });
-
-    if (!result.canceled) {
-      if (image === 1) setLicenseImage(result.assets[0].uri);
-      if (image === 2) setInsuranceImage(result.assets[0].uri);
-      if (image === 3) setPropertyCardImage(result.assets[0].uri);
-    }
-  };
-
   const handleSubmit = async () => {
-    if (!licenseImage && !insuranceImage && !propertyCardImage) {
-      alert("Por favor agrega al menos un documento.");
-      return;
-    }
 
-    const formData = new FormData();
-    formData.append("driverId", driver.idUser); // ID del conductor para asociarlo
-
-    if (licenseImage) {
-      formData.append("license", {
-        uri: licenseImage,
-        name: "license.jpg",
-        type: "image/jpeg",
-      });
-    }
-
-    if (insuranceImage) {
-      formData.append("insurance", {
-        uri: insuranceImage,
-        name: "insurance.jpg",
-        type: "image/jpeg",
-      });
-    }
-
-    if (propertyCardImage) {
-      formData.append("propertyCard", {
-        uri: propertyCardImage,
-        name: "property.jpg",
-        type: "image/jpeg",
-      });
-    }
-
-    try {
-      const response = await fetch("http://tu-api.com/api/v1/drivers/upload", {
-        method: "POST",
-        headers: {
-          "Content-Type": "multipart/form-data",
-          // Si usas token:
-          // Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      });
-
-      if (!response.ok) throw new Error(`Error: ${response.status}`);
-
-      const data = await response.json();
-      alert("Documentos enviados exitosamente ✅");
-      console.log("Respuesta:", data);
-
-    } catch (error) {
-      console.error("Error al enviar imágenes:", error);
-      alert("❌ Error al subir los documentos");
-    }
   };
 
   return (
@@ -105,47 +26,6 @@ const RegisterDriver = ({ route }) => {
             <Text>Email: {driver.email_address}</Text>
             <Text>Phone: {driver.phone_number || 'No registrado'}</Text>
         </View>
-
-        <TouchableOpacity onPress={() => setIsDocsOpen(!isDocsOpen)} style={styles.accordionHeader}>
-          <Text style={styles.accordionTitle}>Documents {isDocsOpen ? '▲' : '▼'}</Text>
-        </TouchableOpacity>
-
-        {isDocsOpen && (
-          <View style={styles.accordionContent}>
-            <Text style={{ fontWeight: 'bold', marginBottom: 10 }}>License:</Text>
-            <Pressable style={styles.uploadButton} onPress={() => pickImage(1)}>
-              <Text style={{ color: 'white' }}>Load license</Text>
-            </Pressable>
-            {licenseImage && (
-              <Image
-                source={{ uri: licenseImage }}
-                style={{ width: 200, height: 120, marginVertical: 10, borderRadius: 10 }}
-              />
-            )}
-
-            <Text style={{ fontWeight: 'bold', marginBottom: 10 }}>Insurance:</Text>
-            <Pressable style={styles.uploadButton} onPress={() => pickImage(2)}>
-              <Text style={{ color: 'white' }}>Load insurance</Text>
-            </Pressable>
-            {insuranceImage && (
-              <Image
-                source={{ uri: insuranceImage }}
-                style={{ width: 200, height: 120, marginVertical: 10, borderRadius: 10 }}
-              />
-            )}
-
-            <Text style={{ fontWeight: 'bold', marginBottom: 10 }}>Property card:</Text>
-            <Pressable style={styles.uploadButton} onPress={() => pickImage(3)}>
-              <Text style={{ color: 'white' }}>Load property</Text>
-            </Pressable>
-            {propertyCardImage && (
-              <Image
-                source={{ uri: propertyCardImage }}
-                style={{ width: 200, height: 120, marginVertical: 10, borderRadius: 10 }}
-              />
-            )}
-          </View>
-        )}
 
         <TouchableOpacity onPress={() => setShowVehicle(!showVehicle)} style={styles.accordionHeader}>
           <Text style={styles.accordionTitle}>Vehicle {showVehicle ? "▲" : "▼"}</Text>

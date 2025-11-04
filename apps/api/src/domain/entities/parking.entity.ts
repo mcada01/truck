@@ -21,9 +21,9 @@ cost: number;
 terms: boolean;
 @OneToMany(() => AmenityParking, (amenityParking) => amenityParking.parking)
 amenitiesParkings: AmenityParking[];
-@Column({ type: 'bigint', nullable: true })
+@Column({ type: 'double precision', nullable: true })
 latitude: number;
-@Column({ type: 'bigint', nullable: true })
+@Column({ type: 'double precision', nullable: true })
 longitude: number;
 @Column({ type: 'varchar', nullable: true })
 comment: string;
