@@ -119,7 +119,7 @@ const Login = ({navigation}) => {
                 </View>
 
                 <TouchableOpacity onPress={handleForgotPassword} style={{marginTop: height * 0.02, alignItems: "center"}}>
-                    <Text style={{textDecoration: 'underline'}}>Forgot your password?</Text>
+                    <Text style={{textDecorationLine: 'underline', fontWeight: 'bold'}}>Forgot your password?</Text>
                 </TouchableOpacity>
 
                 {loading && (

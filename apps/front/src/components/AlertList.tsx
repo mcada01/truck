@@ -25,7 +25,7 @@ function AlertList() {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    top: 100,
+    top: 180,
     left: 0,
     right: 0,
     alignItems: 'center',

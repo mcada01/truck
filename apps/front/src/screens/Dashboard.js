@@ -70,8 +70,8 @@ const LogoutScreen = ({ navigation }) => {
 
   return (
     <View style={styles.screen}>
-      <Text style={{ marginBottom: 10 }}>¿Quieres cerrar sesión?</Text>
-      <Button title="Cerrar sesión" onPress={handleLogout} color="red" />
+      <Text style={{ marginBottom: 10 }}>Do you want to log out?</Text>
+      <Button title="Log out" onPress={handleLogout} color="red" />
     </View>
   );
 };
