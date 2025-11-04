@@ -35,7 +35,7 @@ const ProfileScreen = ({ navigation }) => {
   );
 };
 
-const ParkingScreen = () => {
+const ParkingScreen = ({ navigation }) => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("list");
 
@@ -54,7 +54,7 @@ const ParkingScreen = () => {
         />}
       </View>
 
-      {activeTab === "list" ? <ParkingList /> : <RegisterParking />}
+      {activeTab === "list" ? <ParkingList navigation={navigation}/> : <RegisterParking setActiveTab={setActiveTab}/>}
     </View>
   );
 };
