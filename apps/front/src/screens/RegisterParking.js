@@ -46,8 +46,15 @@ const RegisterParking = ({setActiveTab}) => {
     const geocode = async (address: string) => {
       try {
         const response = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`
+          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`,
+          {
+            headers: {
+              'User-Agent': 'truck-app/1.0 (mcada01@yahoo.com.mx)',
+              'Accept-Language': 'es',
+            },
+          }
         );
+
         const data = await response?.json();
 
         if (data?.length > 0) {

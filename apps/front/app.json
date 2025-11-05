@@ -15,9 +15,7 @@
     "updates": {
       "fallbackToCacheTimeout": 0
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.mcada01.front",
@@ -48,7 +46,8 @@
           "locationAlwaysAndWhenInUsePermission": "La app necesita tu ubicación incluso en segundo plano",
           "locationWhenInUsePermission": "La app necesita tu ubicación para registrar un parqueadero"
         }
-      ]
+      ],
+      "expo-secure-store"
     ]
   }
 }
