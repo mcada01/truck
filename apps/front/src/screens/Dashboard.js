@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Button } from 'react-native';
+import MapView, { Marker } from 'react-native-maps';
 import { useAuth } from "../hooks/useAuth";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../redux/slices/authSlice";
@@ -18,7 +19,6 @@ const Tab = createBottomTabNavigator();
 
 const ExploreScreen = ({ navigation }) => {
     const dispatch = useDispatch();
-
     const { dataGetParkingsRequest } = useSelector((state) => state.parkings);
 
     useEffect(() => {
@@ -29,9 +29,32 @@ const ExploreScreen = ({ navigation }) => {
        }));
     }, [])
 
+    const initialRegion = {
+        latitude: 6.2697325,
+        longitude: -75.6025597,
+        latitudeDelta: 0.05,
+        longitudeDelta: 0.05,
+    };
+
     return (
       <View style={styles.container}>
-        <WebView style={{ flex: 1 }} source={{ uri: 'https://www.google.com/maps' }} />
+        <MapView
+            style={styles.map}
+            initialRegion={initialRegion}
+        >
+            {Array.isArray(dataGetParkingsRequest?.items) &&
+              dataGetParkingsRequest?.items?.filter(parking => parking.latitude).map((parking) => (
+                <Marker
+                  key={parking.idParking}
+                  coordinate={{
+                    latitude: Number(parking.latitude),
+                    longitude: Number(parking.longitude),
+                  }}
+                  title={parking.name}
+                  description={`Cost: $${parking.cost}`}
+                />
+              ))}
+        </MapView>
       </View>
     );
 }
@@ -143,6 +166,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#ddd",
   },
+  map: { flex: 1 },
 });
 
 export default Dashboard;
