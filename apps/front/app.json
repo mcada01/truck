@@ -6,7 +6,11 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "exp",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
@@ -48,7 +52,8 @@
           "locationAlwaysAndWhenInUsePermission": "La app necesita tu ubicación incluso en segundo plano",
           "locationWhenInUsePermission": "La app necesita tu ubicación para registrar un parqueadero"
         }
-      ]
+      ],
+      "expo-secure-store"
     ]
   }
 }

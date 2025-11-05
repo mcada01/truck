@@ -1,5 +1,6 @@
 import React, { useState,  useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, Dimensions } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import Icon from 'react-native-vector-icons/FontAwesome';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faCircleUser } from '@fortawesome/free-solid-svg-icons';
@@ -18,6 +19,7 @@ const Login = ({navigation}) => {
     const [loading, setLoading] = useState(false);
     const [isChecked, setIsChecked] = useState(false);
     const [showTermsModal, setShowTermsModal] = useState(false);
+    const [rememberMe, setRememberMe] = useState(false);
 
     const dispatch = useDispatch();
 
@@ -50,7 +52,30 @@ const Login = ({navigation}) => {
     }
 
     useEffect(() => {
+        const loadCredentials = async () => {
+            const savedUsername = await SecureStore.getItemAsync("savedUsername");
+            const savedPassword = await SecureStore.getItemAsync("savedPassword");
+
+            if (savedUsername && savedPassword) {
+              setUsername(savedUsername);
+              setPassword(savedPassword);
+              setRememberMe(true);
+            }
+        };
+
+        loadCredentials();
+    }, [])
+
+    useEffect(() => {
         if (dataLoginRequest) {
+          if (rememberMe) {
+                SecureStore.setItemAsync("savedUsername", username);
+                SecureStore.setItemAsync("savedPassword", password);
+          } else {
+                SecureStore.deleteItemAsync("savedUsername");
+                SecureStore.deleteItemAsync("savedPassword");
+          }
+
           setUsername('');
           setPassword('');
           setErrorMessage('');
@@ -105,7 +130,14 @@ const Login = ({navigation}) => {
 
                 {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
 
-                <View style={{ flexDirection: "row", justifyContent: "center" }}>
+                <View style={{ flexDirection: "row", alignItems: "center", width: '100%' }}>
+                  <TouchableOpacity onPress={() => setRememberMe(!rememberMe)} style={styles.check}>
+                    <Icon name={rememberMe ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
+                  </TouchableOpacity>
+                  <Text style={{ marginLeft: 20 }}>Remember me</Text>
+                </View>
+
+                <View style={{ flexDirection: "row", alignItems: "center", width: '100%' }}>
                     <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
                         <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
                     </TouchableOpacity>
@@ -178,9 +210,7 @@ const Login = ({navigation}) => {
         textDecorationLine: 'underline'
       },
       check: {
-        flexDirection: "row",
-        alignSelf: 'flex-start',
-        marginBottom: 15
+        paddingVertical: 10
       },
     });
 
