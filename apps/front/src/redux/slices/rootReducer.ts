@@ -9,6 +9,7 @@ import dashboardReducer from "./dashboardSlice";
 import geoReducer from "./geoSlice";
 import amenitiesReducer from "./amenitySlice";
 import parkingsReducer from "./parkingSlice";
+import vehiclesReducer from "./vehicleSlice";
 
 const rootReducer = combineReducers({
 auth: authReducer,
@@ -21,6 +22,7 @@ dashboard: dashboardReducer,
 geos: geoReducer,
 amenities: amenitiesReducer,
 parkings: parkingsReducer,
+vehicles: vehiclesReducer,
 });
 
 export default rootReducer;

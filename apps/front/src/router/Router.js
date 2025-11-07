@@ -8,7 +8,7 @@ import Register from '../screens/Register';
 import ForgotPassword from '../screens/ForgotPassword';
 import RecoverPassword from '../screens/RecoverPassword';
 import RegisterParking from '../screens/RegisterParking';
-import RegisterDriver from '../screens/RegisterDriver';
+import RegisterVehicle from '../screens/RegisterVehicle';
 
 const Stack = createNativeStackNavigator();
 
@@ -21,6 +21,8 @@ const linking = {
       Register: 'register',
       ForgotPassword: 'forgotPassword',
       RecoverPassword: 'recoverPassword/:token',
+      Parking: 'parking',
+      RegisterVehicle: 'registerVehicle',
     },
   },
 };
@@ -35,7 +37,7 @@ const Router = () => {
         <Stack.Screen name="ForgotPassword" component={ForgotPassword} options={{ headerShown: false }} />
         <Stack.Screen name="RecoverPassword" component={RecoverPassword} options={{ headerShown: false }} />
         <Stack.Screen name="Parking" component={RegisterParking} options={{ headerShown: false }} />
-        <Stack.Screen name="RegisterDriver" component={RegisterDriver} />
+        <Stack.Screen name="RegisterVehicle" component={RegisterVehicle} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -1,4 +1,5 @@
 import { Role } from ".";
+import { Vehicle } from ".";
 
 export interface User {
   first_name: string;
@@ -7,6 +8,8 @@ export interface User {
   phone_number: number;
   idUser: number;
   idRole: number;
+  idVehicle: number;
   role: Role;
+  vehicle: Vehicle;
   createdAt: string;
 }

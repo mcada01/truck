@@ -66,9 +66,12 @@ const HistoryScreen = () => (
 );
 
 const ProfileScreen = ({ navigation }) => {
+  const [returnTab, setReturnTab] = useState(false);
+
   return (
       <View style={{ flex: 1 }}>
-        <DriverList navigation={navigation}/>
+        <View />
+        {returnTab && <DriverList navigation={navigation} setReturnTab={setReturnTab}/>}
       </View>
   );
 };

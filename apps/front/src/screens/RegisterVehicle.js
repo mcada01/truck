@@ -1,20 +1,102 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, Image, TouchableOpacity, TextInput } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
+import { useDispatch, useSelector } from "react-redux"
+import { saveVehicleRequest, saveVehicleReset } from "../redux/slices/vehicleSlice"
 
-const RegisterDriver = ({ route }) => {
+const RegisterVehicle = ({ route, setReturnTab }) => {
+  const dispatch = useDispatch();
   const { driver } = route.params || {};
   const [showVehicle, setShowVehicle] = useState(false);
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [year, setYear] = useState(null);
   const [licensePlate, setLicensePlate] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const { errorSaveVehicleRequest, dataErrorSaveVehicleRequest, dataSaveVehicleRequest } = useSelector((state) => state.vehicles);
 
   if (!driver) return <Text>No driver data received</Text>;
 
-  const handleSubmit = async () => {
+  useEffect(() => {
+      if (errorSaveVehicleRequest) {
+        dispatch(
+          addAlert({
+            id: Date.now(),
+            type: "danger",
+            title: "❌ Submit failed",
+            message: dataErrorSaveVehicleRequest,
+            timeout: 3000,
+          })
+        );
+        dispatch(saveVehicleReset());
+      }
+  }, [errorSaveVehicleRequest])
 
+  useEffect(() => {
+      if (dataSaveVehicleRequest) {
+        dispatch(saveVehicleReset());
+        dispatch(
+            addAlert({
+              id: Date.now(),
+              type: "success",
+              title: "✅ Success",
+              message: "Vehicle saved",
+              timeout: 3000,
+            })
+        );
+        setTimeout(() => {
+          setReturnTab(true);
+        }, 100);
+      }
+  }, [dataSaveVehicleRequest]);
+
+  useEffect(() => {
+    if (driver?.vehicle) {
+        setBrand(driver.vehicle?.brand);
+        setModel(driver.vehicle?.model);
+        setYear(driver.vehicle?.year);
+        setLicensePlate(driver.vehicle?.licensePlate);
+    }
+  }, [])
+
+  const AddVehicle = async () => {
+      const objData = {
+        idVehicle: driver.vehicle?.idVehicle || null,
+        brand,
+        model,
+        year: Number(year),
+        licensePlate,
+        idUser: driver?.idUser,
+      };
+
+       dispatch(saveVehicleRequest(objData));
+  };
+
+  const handleSubmit = async () => {
+    setErrorMessage('');
+    if (!brand?.trim()) {
+        setErrorMessage('⚠️ Brand is required');
+        return;
+    }
+
+    if (!model?.trim()) {
+        setErrorMessage('⚠️ Model is required');
+        return;
+    }
+
+    if (!year?.trim()) {
+        setErrorMessage('⚠️ Year is required');
+        return;
+    }
+
+    if (!licensePlate?.trim()) {
+        setErrorMessage('⚠️ License plate is required');
+        return;
+    }
+
+    AddVehicle()
   };
 
   return (
@@ -153,4 +235,4 @@ const styles = StyleSheet.create({
   driverContent: { padding: 15, borderRadius: 10 },
 });
 
-export default RegisterDriver;
+export default RegisterVehicle;

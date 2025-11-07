@@ -10,6 +10,7 @@ import {
   OneToMany,
 } from 'typeorm';
 import { Role } from './role.entity';
+import { Vehicle } from './vehicle.entity';
 import { UserDocument } from './user_document.entity';
 
 @Entity({
@@ -48,10 +49,16 @@ export class User extends BaseEntity {
   idRole: number;
   @Column({ type: 'boolean', nullable: true, default: false })
   isBlocked: boolean;
+  @Column({ name: 'idVehicle', nullable: true })
+  idVehicle: number;
 
   @ManyToOne(() => Role)
   @JoinColumn({ name: 'idRole' })
   role: Role;
+
+  @ManyToOne(() => Vehicle)
+  @JoinColumn({ name: 'idVehicle' })
+  vehicle: Vehicle;
 
   @OneToMany(() => UserDocument, (userDocument) => userDocument.user)
   usersDocuments: UserDocument[];
