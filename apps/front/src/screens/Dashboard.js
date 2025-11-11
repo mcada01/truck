@@ -12,7 +12,6 @@ import { WebView } from 'react-native-webview';
 import ParkingList from './ParkingList';
 import RegisterParking from './RegisterParking';
 import DriverList from './DriverList';
-import RegisterDriver from './RegisterDriver'
 import { getParkingsRequest } from "../redux/slices/parkingSlice";
 
 const Tab = createBottomTabNavigator();

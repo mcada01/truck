@@ -37,7 +37,7 @@ const DriverList = ({ navigation, setReturnTab }) => {
                 <Text style={styles.cell}>{item.vehicle || 'No asignado'}</Text>
                 <TouchableOpacity
                   style={styles.iconButton}
-                  onPress={() => {navigation.navigate("RegisterDriver", { driver: item }), setReturnTab(false);}}
+                  onPress={() => {navigation.navigate("RegisterVehicle", { driver: item }), setReturnTab(false);}}
                 >
                   <FontAwesomeIcon icon={faFile} size={22} />
                 </TouchableOpacity>

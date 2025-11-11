@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Pressable, StyleSheet, Image, TouchableOpacity, TextInput } from 'react-native';
+import { Dropdown } from 'react-native-element-dropdown'
 import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { useDispatch, useSelector } from "react-redux"
@@ -14,6 +15,53 @@ const RegisterVehicle = ({ route, setReturnTab }) => {
   const [year, setYear] = useState(null);
   const [licensePlate, setLicensePlate] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [availableModels, setAvailableModels] = useState([]);
+
+  const brandsList = [
+    {name: 'Toyota', id: 'Toyota'},
+    {name: 'Honda', id: 'Honda'},
+    {name: 'Chevrolet', id: 'Chevrolet'},
+    {name: 'Ford', id: 'Ford'},
+    {name: 'Nissan', id: 'Nissan'},
+    {name: 'Hyundai', id: 'Hyundai'},
+    {name: 'Kia', id: 'Kia'},
+    {name: 'Mazda', id: 'Mazda'},
+    {name: 'Volkswagen', id: 'Volkswagen'},
+    {name: 'Renault', id: 'Renault'},
+    {name: 'Peugeot', id: 'Peugeot'},
+    {name: 'Suzuki', id: 'Suzuki'},
+    {name: 'Mitsubishi', id: 'Mitsubishi'},
+    {name: 'BMW', id: 'BMW'},
+    {name: 'Mercedes-Benz', id: 'Mercedes-Benz'},
+    {name: 'Audi', id: 'Audi'},
+    {name: 'Jeep', id: 'Jeep'},
+    {name: 'Subaru', id: 'Subaru'},
+    {name: 'Volvo', id: 'Volvo'},
+    {name: 'Fiat', id: 'Fiat'},
+  ];
+
+  const modelsList = {
+    Toyota: ["Corolla", "Yaris", "Hilux", "RAV4", "Prado"],
+    Honda: ["Civic", "Accord", "CR-V", "Fit", "HR-V"],
+    Chevrolet: ["Spark", "Sail", "Onix", "Tracker", "Captiva"],
+    Ford: ["Fiesta", "Focus", "Escape", "Ranger", "Explorer"],
+    Nissan: ["March", "Sentra", "Versa", "X-Trail", "Frontier"],
+    Hyundai: ["i10", "i20", "Elantra", "Tucson", "Santa Fe"],
+    Kia: ["Picanto", "Rio", "Sportage", "Sorento", "Cerato"],
+    Mazda: ["Mazda 2", "Mazda 3", "CX-3", "CX-5", "BT-50"],
+    Volkswagen: ["Gol", "Polo", "Virtus", "Tiguan", "Jetta"],
+    Renault: ["Sandero", "Logan", "Duster", "Stepway", "Kwid"],
+    Peugeot: ["208", "301", "308", "2008", "3008", "5008"],
+    Suzuki: ["Swift", "Baleno", "Vitara", "Jimny", "S-Cross", "Celerio"],
+    Mitsubishi: ["Mirage", "L200", "Outlander", "Eclipse Cross", "ASX", "Montero Sport"],
+    BMW: ["Series 1", "Series 3", "Series 5", "X1", "X3", "X5", "X6"],
+    "Mercedes-Benz": ["A-Class", "C-Class", "E-Class", "GLA", "GLC", "GLE"],
+    Audi: ["A1", "A3", "A4", "A6", "Q2", "Q3", "Q5", "Q7"],
+    Jeep: ["Renegade", "Compass", "Cherokee", "Wrangler", "Gladiator", "Grand Cherokee"],
+    Subaru: ["Impreza", "Forester", "Outback", "XV", "WRX", "Crosstrek"],
+    Volvo: ["XC40", "XC60", "XC90", "S60", "V60", "C40"],
+    Fiat: ["Mobi", "Uno", "Argo", "Cronos", "Pulse", "Toro", "500"],
+  };
 
   const { errorSaveVehicleRequest, dataErrorSaveVehicleRequest, dataSaveVehicleRequest } = useSelector((state) => state.vehicles);
 
@@ -71,7 +119,7 @@ const RegisterVehicle = ({ route, setReturnTab }) => {
         idUser: driver?.idUser,
       };
 
-       dispatch(saveVehicleRequest(objData));
+       dispatch(saveVehicleRequest({vehicleData: objData, idVehicle: driver.vehicle?.idVehicle || null}));
   };
 
   const handleSubmit = async () => {
@@ -117,25 +165,40 @@ const RegisterVehicle = ({ route, setReturnTab }) => {
           <View style={styles.accordionContent}>
 
             <View style={styles.row}>
-              <View style={styles.halfInput}>
-                <Text style={styles.label}>Brand</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Enter brand"
-                  value={brand}
-                  onChangeText={(text) => setBrand(text)}
-                />
-              </View>
+              <Dropdown
+                style={styles.dropdown}
+                placeholderStyle={styles.placeholderDropdown}
+                selectedTextStyle={styles.selectedTextDropdown}
+                data={brandsList}
+                maxHeight={300}
+                labelField="name"
+                valueField="id"
+                placeholder="Select brand..."
+                value={brand}
+                onChange={(item) => {
+                  setBrand(item.id);
+                  setAvailableModels(
+                    modelsList[item.id]?.map((m) => ({ name: m, id: m })) || []
+                  );
+                  setModel("");
+                }}
+              />
 
-              <View style={styles.halfInput}>
-                <Text style={styles.label}>Model</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Enter model"
-                  value={model}
-                  onChangeText={(text) => setModel(text)}
-                />
-              </View>
+              <Dropdown
+                style={styles.dropdown}
+                placeholderStyle={styles.placeholderDropdown}
+                selectedTextStyle={styles.selectedTextDropdown}
+                data={availableModels}
+                maxHeight={300}
+                labelField="name"
+                valueField="id"
+                placeholder="Select model..."
+                value={model}
+                onChange={(item) => {
+                  setModel(item.id);
+                }}
+                disable={availableModels.length === 0}
+              />
             </View>
 
             <View style={styles.row}>
@@ -233,6 +296,9 @@ const styles = StyleSheet.create({
       fontWeight: "bold",
   },
   driverContent: { padding: 15, borderRadius: 10 },
+  dropdown: { height: 50, backgroundColor: '#007bffa3', marginBottom: 10 },
+  placeholderDropdown: { color: "white", paddingHorizontal: 10 },
+  selectedTextDropdown: {  color: "white", paddingHorizontal: 10, textAlign: "center" },
 });
 
 export default RegisterVehicle;
