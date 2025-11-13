@@ -861,6 +861,16 @@ IF NOT EXISTS (
         *
     FROM
         public."tbl_permissionRole"
+    WHERE
+        "idRole" = (
+                           SELECT
+                               "idRole"
+                           FROM
+                               public."tbl_role"
+                           WHERE
+                               "name" = 'Driver'
+                       )
+
 ) THEN BEGIN
 INSERT INTO
     public."tbl_permissionRole"("idPermission", "idRole")
@@ -884,6 +894,49 @@ WHERE
    'create-vehicle', 'read-vehicle', 'update-vehicle', 'delete-vehicle',
    'create-booking', 'read-booking', 'update-booking',
    'create-rating', 'see-dashboard', 'see-menu');
+
+END;
+
+END IF;
+
+--Permissions role Admin Parking
+IF NOT EXISTS (
+    SELECT
+        *
+    FROM
+        public."tbl_permissionRole"
+    WHERE
+        "idRole" = (
+                           SELECT
+                               "idRole"
+                           FROM
+                               public."tbl_role"
+                           WHERE
+                               "name" = 'Admin parking'
+                       )
+
+) THEN BEGIN
+INSERT INTO
+    public."tbl_permissionRole"("idPermission", "idRole")
+SELECT
+    P."idPermission",
+    (
+        SELECT
+            "idRole"
+        FROM
+            public."tbl_role"
+        WHERE
+            "name" = 'Admin parking'
+    )
+FROM
+    public."tbl_permission" P
+    LEFT OUTER JOIN public."tbl_permissionRole" PR ON P."idPermission" = PR."idPermission"
+WHERE
+    PR."idPermissionRole" IS null and P.key in (
+    'create-user', 'read-user', 'update-user',
+    'create-amenity', 'read-amenity', 'update-amenity',
+    'delete-amenity', 'create-parking', 'read-parking', 'update-parking',
+    'delete-parking', 'create-rating', 'see-dashboard', 'see-menu');
 
 END;
 

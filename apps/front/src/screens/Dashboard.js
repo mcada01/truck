@@ -87,7 +87,7 @@ const ParkingScreen = ({ navigation }) => {
           onPress={() => setActiveTab("list")}
           color={activeTab === "list" ? "#007bff" : "gray"}
         />
-        {user?.role?.name === 'Super Admin' && <Button
+        {['Super Admin', 'Admin parking'].includes(user?.role?.name) && <Button
           title="New parking"
           onPress={() => setActiveTab("create")}
           color={activeTab === "create" ? "#007bff" : "gray"}
