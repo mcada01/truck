@@ -12,7 +12,6 @@ import { WebView } from 'react-native-webview';
 import ParkingList from './ParkingList';
 import RegisterParking from './RegisterParking';
 import DriverList from './DriverList';
-import RegisterDriver from './RegisterDriver'
 import { getParkingsRequest } from "../redux/slices/parkingSlice";
 
 const Tab = createBottomTabNavigator();
@@ -66,9 +65,12 @@ const HistoryScreen = () => (
 );
 
 const ProfileScreen = ({ navigation }) => {
+  const [returnTab, setReturnTab] = useState(false);
+
   return (
       <View style={{ flex: 1 }}>
-        <DriverList navigation={navigation}/>
+        <View />
+        {returnTab && <DriverList navigation={navigation} setReturnTab={setReturnTab}/>}
       </View>
   );
 };
@@ -85,7 +87,7 @@ const ParkingScreen = ({ navigation }) => {
           onPress={() => setActiveTab("list")}
           color={activeTab === "list" ? "#007bff" : "gray"}
         />
-        {user?.role?.name === 'Super Admin' && <Button
+        {['Super Admin', 'Admin parking'].includes(user?.role?.name) && <Button
           title="New parking"
           onPress={() => setActiveTab("create")}
           color={activeTab === "create" ? "#007bff" : "gray"}

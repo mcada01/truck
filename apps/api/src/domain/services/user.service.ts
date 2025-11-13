@@ -27,7 +27,7 @@ export class UserService extends CrudService<User> {
     return await this.paginate({
       page,
       offset,
-      relations: ['role'],
+      relations: ['role', 'vehicle'],
       order: {
         idUser: 'DESC',
       },

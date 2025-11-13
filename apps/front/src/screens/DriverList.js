@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faFile } from '@fortawesome/free-solid-svg-icons';
 import { getUsersRequest } from '../redux/slices/userSlice';
 
-const DriverList = ({ navigation }) => {
+const DriverList = ({ navigation, setReturnTab }) => {
     const dispatch = useDispatch();
     const { dataGetUsersRequest } = useSelector((state) => state.users);
 
@@ -37,7 +37,7 @@ const DriverList = ({ navigation }) => {
                 <Text style={styles.cell}>{item.vehicle || 'No asignado'}</Text>
                 <TouchableOpacity
                   style={styles.iconButton}
-                  onPress={() => navigation.navigate("RegisterDriver", { driver: item })}
+                  onPress={() => {navigation.navigate("RegisterVehicle", { driver: item }), setReturnTab(false);}}
                 >
                   <FontAwesomeIcon icon={faFile} size={22} />
                 </TouchableOpacity>

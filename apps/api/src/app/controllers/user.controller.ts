@@ -95,7 +95,7 @@ export class UserController {
   @Get('/:id')
   public async findOne(@Response() res, @Param() param) {
     const user = await this._service.findOne({
-      relations: ['role'],
+      relations: ['role', 'vehicle'],
       where: { idUser: param.id },
     });
 
