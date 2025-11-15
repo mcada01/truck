@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, Button } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import MapView, { Marker } from 'react-native-maps';
 import { useAuth } from "../hooks/useAuth";
 import { useDispatch, useSelector } from "react-redux";
@@ -78,6 +79,14 @@ const ProfileScreen = ({ navigation }) => {
 const ParkingScreen = ({ navigation }) => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("list");
+  const [editingParking, setEditingParking] = useState(null);
+
+  useFocusEffect(
+      useCallback(() => {
+        setActiveTab("list");
+        setEditingParking(null);
+      }, [])
+  );
 
   return (
     <View style={{ flex: 1 }}>
@@ -89,12 +98,12 @@ const ParkingScreen = ({ navigation }) => {
         />
         {['Super Admin', 'Admin parking'].includes(user?.role?.name) && <Button
           title="New parking"
-          onPress={() => setActiveTab("create")}
+          onPress={() => {setEditingParking(null);setActiveTab("create");}}
           color={activeTab === "create" ? "#007bff" : "gray"}
         />}
       </View>
 
-      {activeTab === "list" ? <ParkingList navigation={navigation}/> : <RegisterParking setActiveTab={setActiveTab}/>}
+      {activeTab === "list" ? <ParkingList navigation={navigation} setActiveTab={setActiveTab} setEditingParking={setEditingParking}/> : <RegisterParking setActiveTab={setActiveTab} parking={editingParking}/>}
     </View>
   );
 };

@@ -8,7 +8,7 @@ import { saveVehicleRequest, saveVehicleReset } from "../redux/slices/vehicleSli
 
 const RegisterVehicle = ({ route, setReturnTab }) => {
   const dispatch = useDispatch();
-  const { driver } = route.params || {};
+  const { driver } = route.params || null;
   const [showVehicle, setShowVehicle] = useState(false);
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');

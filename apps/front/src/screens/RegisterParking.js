@@ -9,12 +9,12 @@ import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path } from 'react-native-svg'
 import { faCircleXmark, faWifi, faRestroom, faBed, faPaw } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
-import { createParkingRequest, createParkingReset } from "../redux/slices/parkingSlice"
+import { createParkingRequest, createParkingReset, updateParkingRequest, updateParkingReset } from "../redux/slices/parkingSlice"
 import { addAlert } from "../redux/slices/alertSlice"
 import HeaderWave from '../components/HeaderWave'
 import { getAmenitiesRequest } from "../redux/slices/amenitySlice"
 
-const RegisterParking = ({setActiveTab}) => {
+const RegisterParking = ({setActiveTab, parking }) => {
     const dispatch = useDispatch();
     const [errorMessage, setErrorMessage] = useState('');
     const [name, setName] = useState("");
@@ -35,7 +35,7 @@ const RegisterParking = ({setActiveTab}) => {
     };
 
     const { dataGetAmenitiesRequest } = useSelector((state) => state.amenities);
-    const { errorCreateParkingRequest, dataErrorCreateParkingRequest, dataCreateParkingRequest } = useSelector((state) => state.parkings);
+    const { errorCreateParkingRequest, dataErrorCreateParkingRequest, dataCreateParkingRequest, dataUpdateParkingRequest, errorUpdateParkingRequest, dataErrorUpdateParkingRequest } = useSelector((state) => state.parkings);
 
     const toggleAmenity = (id) => {
         setAmenitiesParkings((prev) =>
@@ -71,7 +71,7 @@ const RegisterParking = ({setActiveTab}) => {
       }
     };
 
-    const AddParking = async () => {
+    const SaveParking = async () => {
         const coords = await geocode(location);//geocode("Cra 7 #32-16, Bogotá, Colombia");
 //        if (!coords) {
 //          alert("⚠️ No se encontró ubicación para esa dirección");
@@ -91,7 +91,8 @@ const RegisterParking = ({setActiveTab}) => {
           comment: comment || null,
         };
 
-         dispatch(createParkingRequest(objData));
+        if (parking) dispatch(updateParkingRequest({idParking: parking.idParking, parkingData: objData}));
+        else dispatch(createParkingRequest(objData));
     };
 
     const handleSave = () => {
@@ -121,7 +122,7 @@ const RegisterParking = ({setActiveTab}) => {
             return;
         }
 
-        AddParking()
+        SaveParking()
     }
 
     useEffect(() => {
@@ -131,6 +132,55 @@ const RegisterParking = ({setActiveTab}) => {
          search: "",
        }));
     }, [])
+
+    useEffect(() => {
+        if (parking) {
+            const selectedAmenities = parking?.amenitiesParkings?.map(item => {return item.idAmenity});
+
+            setName(parking?.name || '');
+            setLocation(parking?.location || '');
+            setAvailability(parking?.availability || null);
+            setImage(null);
+            setCost(parking?.cost || null);
+            setAmenitiesParkings(selectedAmenities || []);
+            setTerms(parking?.terms || false);
+            setIsChecked(parking?.isChecked || false);
+            setComment(parking?.comment || '');
+        }
+    }, [parking])
+
+    useEffect(() => {
+        if (dataUpdateParkingRequest) {
+          dispatch(
+            addAlert({
+              id: Date.now(),
+              type: "success",
+              title: "✅ Success",
+              message: "Parking updated",
+              timeout: 5000,
+            })
+          );
+          dispatch(updateParkingReset());
+          setTimeout(() => {
+              setActiveTab("list");
+          }, 100);
+        }
+    }, [dataUpdateParkingRequest]);
+
+    useEffect(() => {
+        if (errorUpdateParkingRequest) {
+          dispatch(
+            addAlert({
+              id: Date.now(),
+              type: "danger",
+              title: "❌ Update failed",
+              message: dataErrorUpdateParkingRequest,
+              timeout: 5000,
+            })
+          );
+          dispatch(updateParkingReset());
+        }
+    }, [errorUpdateParkingRequest]);
 
     useEffect(() => {
         if (errorCreateParkingRequest) {
@@ -255,7 +305,7 @@ const RegisterParking = ({setActiveTab}) => {
                 <Pressable
                     style={styles.buttonSave}
                     onPress={handleSave}>
-                    <Text style={styles.textButton}>Create parking</Text>
+                    <Text style={styles.textButton}>{parking ? 'Update parking' : 'Create parking'}</Text>
                 </Pressable>
             </View>
         </LinearGradient>
