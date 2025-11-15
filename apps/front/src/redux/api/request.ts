@@ -9,14 +9,16 @@ const axiosInstance: AxiosInstance = axios.create({
   }
 });
 
-  axiosInstance.interceptors.request.use(
+axiosInstance.interceptors.request.use(
   async (config) => {
     try {
+
       const accessToken = await AsyncStorage.getItem('access_token');
-console.log('TOKEN ACTUAL:', accessToken);
+        console.log('TOKEN ACTUAL:', accessToken);
       if (accessToken) {
         config.headers['Authorization'] = `Bearer ${accessToken}`;
       }
+      console.log("HEADERS QUE ENVÍA AXIOS:", config.headers);
     } catch (error) {
       console.error('Error al obtener el token:', error);
     }

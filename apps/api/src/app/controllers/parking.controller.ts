@@ -157,7 +157,7 @@ constructor(
     status: HttpStatus.FOUND,
     description: 'Parking already exists.',
   })
-  // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @RequirePermission(AppPermissions.CreateParking)
   @Post()
   public async create(@Response() res, @Body() parkingDto: ParkingDto) {
@@ -237,10 +237,49 @@ constructor(
     }
 
     const options = { where: { idParking: param.id } };
-    const parkingUpdated = await this._service.update(body, options);
+    const { amenitiesParkings, ...rest } = body;
+    const parkingUpdated = await this._service.update(rest, options);
 
-    if (parkingUpdated) return res.status(HttpStatus.OK).json(parkingUpdated);
+    if (parkingUpdated) {
+        if (body?.amenitiesParkings?.length > 0) {
+            const amenityParkings = await this._serviceAmenityParking.findAll({
+              where: { idParking: body.idParking },
+            });
 
+            const currentAmenities = amenityParkings.map(
+              (amenityparking) => amenityparking.idAmenity,
+            );
+
+            const newAmenitiesParkings = body.amenitiesParkings;
+
+            const missingAmenities = currentAmenities.filter(
+              (amenity) => !newAmenitiesParkings.includes(amenity),
+            );
+
+            const addedAmenities = newAmenitiesParkings.filter(
+              (amenity) => !currentAmenities.includes(amenity),
+            );
+
+            if (missingAmenities.length > 0) {
+              for (const element of missingAmenities) {
+                await this._serviceAmenityParking.delete({
+                  where: { idParking: body.idParking, idAmenity: Number(element) },
+                });
+              }
+            }
+
+            if (addedAmenities.length > 0) {
+              for (const element of addedAmenities) {
+                await this._serviceAmenityParking.create({
+                  idParking: body.idParking,
+                  idAmenity: Number(element),
+                });
+              }
+            }
+        }
+        return res.status(HttpStatus.OK).json(parkingUpdated);
+
+    }
     return res
       .status(HttpStatus.NOT_FOUND)
       .json({ message: "Parking doesn't exist" });
