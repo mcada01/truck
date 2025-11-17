@@ -26,12 +26,13 @@ const response = await request.delete(`vehicles/${idVehicle}`);
 return response.data;
 };
 
-export const saveVehicle = async ({vehicleData: idVehicle}: {vehicleData: Vehicle; idVehicle: number;}) => {
+export const saveVehicle = async ({vehicleData, idVehicle}: {vehicleData: Vehicle; idVehicle: number;}) => {
 let response;
 if (idVehicle) {
-const response = await request.patch(`vehicles/${idVehicle}`, vehicleData);
+    response = await request.patch(`vehicles/${idVehicle}`, vehicleData);
 } else {
-response = await request.post('vehicles', vehicleData);
+    response = await request.post('vehicles', vehicleData);
 }
-return response.data;
+
+return response?.data;
 };

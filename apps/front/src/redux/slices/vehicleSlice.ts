@@ -200,8 +200,8 @@ reducers: {
       state.dataErrorSaveVehicleRequest = null;
     },
     saveVehicleSuccess: (state, action: PayloadAction<Vehicle>) => {
-      state.requestingSaveVehicleRequest = action.payload;
-      state.requestingCreateVehicleRequest = false;
+      state.dataSaveVehicleRequest = action.payload;
+      state.requestingSaveVehicleRequest = false;
       state.successfulSaveVehicleRequest = true;
     },
     saveVehicleFailure: (state, action: PayloadAction<string>) => {

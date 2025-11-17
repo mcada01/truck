@@ -12,7 +12,7 @@ const axiosInstance: AxiosInstance = axios.create({
 axiosInstance.interceptors.request.use(
   async (config) => {
     try {
-
+      // await AsyncStorage.removeItem("access_token");
       const accessToken = await AsyncStorage.getItem('access_token');
         console.log('TOKEN ACTUAL:', accessToken);
       if (accessToken) {

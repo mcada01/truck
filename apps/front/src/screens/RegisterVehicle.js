@@ -5,8 +5,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { useDispatch, useSelector } from "react-redux"
 import { saveVehicleRequest, saveVehicleReset } from "../redux/slices/vehicleSlice"
+import { addAlert } from "../redux/slices/alertSlice"
 
-const RegisterVehicle = ({ route, setReturnTab }) => {
+const RegisterVehicle = ({ route, navigation }) => {
   const dispatch = useDispatch();
   const { driver } = route.params || null;
   const [showVehicle, setShowVehicle] = useState(false);
@@ -95,7 +96,7 @@ const RegisterVehicle = ({ route, setReturnTab }) => {
             })
         );
         setTimeout(() => {
-          setReturnTab(true);
+          navigation.goBack();
         }, 100);
       }
   }, [dataSaveVehicleRequest]);
@@ -103,15 +104,17 @@ const RegisterVehicle = ({ route, setReturnTab }) => {
   useEffect(() => {
     if (driver?.vehicle) {
         setBrand(driver.vehicle?.brand);
+        setAvailableModels(
+            modelsList[driver.vehicle?.brand]?.map((m) => ({ name: m, id: m })) || []
+        );
         setModel(driver.vehicle?.model);
         setYear(driver.vehicle?.year);
         setLicensePlate(driver.vehicle?.licensePlate);
     }
   }, [])
 
-  const AddVehicle = async () => {
+  const SaveVehicle = async () => {
       const objData = {
-        idVehicle: driver.vehicle?.idVehicle || null,
         brand,
         model,
         year: Number(year),
@@ -144,11 +147,12 @@ const RegisterVehicle = ({ route, setReturnTab }) => {
         return;
     }
 
-    AddVehicle()
+    SaveVehicle()
   };
 
   return (
     <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>
+      {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
       <View style={styles.content}>
         <Text style={styles.sectionTitle}>👤 Driver</Text>
         <View style={styles.driverContent}>
@@ -165,40 +169,45 @@ const RegisterVehicle = ({ route, setReturnTab }) => {
           <View style={styles.accordionContent}>
 
             <View style={styles.row}>
-              <Dropdown
-                style={styles.dropdown}
-                placeholderStyle={styles.placeholderDropdown}
-                selectedTextStyle={styles.selectedTextDropdown}
-                data={brandsList}
-                maxHeight={300}
-                labelField="name"
-                valueField="id"
-                placeholder="Select brand..."
-                value={brand}
-                onChange={(item) => {
-                  setBrand(item.id);
-                  setAvailableModels(
-                    modelsList[item.id]?.map((m) => ({ name: m, id: m })) || []
-                  );
-                  setModel("");
-                }}
-              />
+                <View style={styles.halfInput}>
+                  <Dropdown
+                    style={styles.dropdown}
+                    containerStyle={{ flex: 1 }}
+                    placeholderStyle={styles.placeholderDropdown}
+                    selectedTextStyle={styles.selectedTextDropdown}
+                    data={brandsList}
+                    maxHeight={300}
+                    labelField="name"
+                    valueField="id"
+                    placeholder="Select brand..."
+                    value={brand}
+                    onChange={(item) => {
+                      setBrand(item.id);
+                      setAvailableModels(
+                        modelsList[item.id]?.map((m) => ({ name: m, id: m })) || []
+                      );
+                      setModel("");
+                    }}
+                  />
+                </View>
 
-              <Dropdown
-                style={styles.dropdown}
-                placeholderStyle={styles.placeholderDropdown}
-                selectedTextStyle={styles.selectedTextDropdown}
-                data={availableModels}
-                maxHeight={300}
-                labelField="name"
-                valueField="id"
-                placeholder="Select model..."
-                value={model}
-                onChange={(item) => {
-                  setModel(item.id);
-                }}
-                disable={availableModels.length === 0}
-              />
+                <View style={styles.halfInput}>
+                  <Dropdown
+                    style={styles.dropdown}
+                    placeholderStyle={styles.placeholderDropdown}
+                    selectedTextStyle={styles.selectedTextDropdown}
+                    data={availableModels}
+                    maxHeight={300}
+                    labelField="name"
+                    valueField="id"
+                    placeholder="Select model..."
+                    value={model}
+                    onChange={(item) => {
+                      setModel(item.id);
+                    }}
+                    disable={availableModels.length === 0}
+                  />
+                </View>
             </View>
 
             <View style={styles.row}>
@@ -232,7 +241,7 @@ const RegisterVehicle = ({ route, setReturnTab }) => {
       </View>
 
       <Pressable style={styles.buttonSave} onPress={handleSubmit}>
-        <Text style={styles.textButton}>Submit</Text>
+        <Text style={styles.textButton}>Save</Text>
       </Pressable>
 
     </LinearGradient>
@@ -296,9 +305,10 @@ const styles = StyleSheet.create({
       fontWeight: "bold",
   },
   driverContent: { padding: 15, borderRadius: 10 },
-  dropdown: { height: 50, backgroundColor: '#007bffa3', marginBottom: 10 },
+  dropdown: { height: 50, backgroundColor: '#007bffa3', marginBottom: 10, borderRadius: 8, alignSelf: 'stretch' },
   placeholderDropdown: { color: "white", paddingHorizontal: 10 },
   selectedTextDropdown: {  color: "white", paddingHorizontal: 10, textAlign: "center" },
+  errorText: { color: 'red', marginBottom: 10, fontSize: 16, fontWeight: 'bold' },
 });
 
 export default RegisterVehicle;
