@@ -14,6 +14,7 @@ import ParkingList from './ParkingList';
 import RegisterParking from './RegisterParking';
 import DriverList from './DriverList';
 import { getParkingsRequest } from "../redux/slices/parkingSlice";
+import {hasPermission} from "../utils/functions"
 
 const Tab = createBottomTabNavigator();
 
@@ -66,11 +67,18 @@ const HistoryScreen = () => (
 );
 
 const ProfileScreen = ({ navigation }) => {
-  const [returnTab, setReturnTab] = useState(false);
+  const [returnTab, setReturnTab] = useState(true);
+
+  useEffect(() => {
+      const unsubscribe = navigation.addListener("focus", () => {
+        setReturnTab(true);
+      });
+
+      return unsubscribe;
+  }, [navigation]);
 
   return (
       <View style={{ flex: 1 }}>
-        <View />
         {returnTab && <DriverList navigation={navigation} setReturnTab={setReturnTab}/>}
       </View>
   );
@@ -96,7 +104,7 @@ const ParkingScreen = ({ navigation }) => {
           onPress={() => setActiveTab("list")}
           color={activeTab === "list" ? "#007bff" : "gray"}
         />
-        {['Super Admin', 'Admin parking'].includes(user?.role?.name) && <Button
+        {hasPermission(user, 'create-parking') && <Button
           title="New parking"
           onPress={() => {setEditingParking(null);setActiveTab("create");}}
           color={activeTab === "create" ? "#007bff" : "gray"}

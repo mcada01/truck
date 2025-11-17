@@ -21,12 +21,14 @@ import { Vehicle } from 'src/domain/entities/vehicle.entity';
 import { ILike } from 'typeorm';
 import { RequirePermission } from '../decorators/require-permission.decorator';
 import { AppPermissions } from '../enums/permission.enum';
+import { UserService } from '../../domain/services/user.service';
 
 @ApiTags('vehicles')
 @Controller('vehicles')
 export class VehicleController {
 constructor(
     private readonly _service: VehicleService,
+    private readonly _serviceUser: UserService,
   ) {}
 
   /**
@@ -163,14 +165,34 @@ constructor(
   @Post()
   public async create(@Response() res, @Body() vehicleDto: VehicleDto) {
     const vehicleExists = await this._service.findOne({
-      where: { licensePlate: vehicleDto.licensePlate },
+      where: { idUser: vehicleDto.idUser },
     });
+
     if (vehicleExists) {
       return res
         .status(HttpStatus.FOUND)
-        .json({ message: 'Vehicle already exists' });
+        .json({ message: 'User already have a vehicle registered' });
     }
+
+    const plateExists = await this._service.findOne({
+      where: { licensePlate: vehicleDto.licensePlate },
+    });
+
+    if (plateExists) {
+      return res
+        .status(HttpStatus.FOUND)
+        .json({ message: 'License plate already exists' });
+    }
+
     const vehicle = await this._service.create(vehicleDto);
+
+    const vehicleUser = await this._serviceUser.findOne({
+      where: { idUser: vehicleDto.idUser },
+    });
+
+    vehicleUser.idVehicle = vehicle.idVehicle;
+    await this._serviceUser.update(vehicleUser, { where: { idUser: vehicleDto.idUser } });
+
     return res.status(HttpStatus.OK).json(vehicle);
   }
 
@@ -213,7 +235,7 @@ constructor(
     if (vehicleExists && param.id != vehicleExists.idVehicle) {
       return res
         .status(HttpStatus.FOUND)
-        .json({ message: 'Vehicle already exists' });
+        .json({ message: 'License plate already exists' });
     }
 
     const options = { where: { idVehicle: param.id } };
@@ -252,8 +274,16 @@ constructor(
       where: { idVehicle: param.id },
     });
     if (vehicle) {
-      return res.status(HttpStatus.OK).json(vehicle);
+        const vehicleUser = await this._serviceUser.findOne({
+            where: { idVehicle: param.id },
+        });
+
+        vehicleUser.idVehicle = null;
+        await this._serviceUser.update(vehicleUser, { where: { idUser: vehicleUser.idUser } });
+
+        return res.status(HttpStatus.OK).json(vehicle);
     }
+
     return res
       .status(HttpStatus.NOT_FOUND)
       .json({ message: 'Vehicle does not exist' });

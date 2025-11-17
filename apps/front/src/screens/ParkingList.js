@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Button, StyleSheet, FlatList, TouchableOpacity, Modal } from 'react-native';
 import { useDispatch, useSelector } from "react-redux";
+import { useAuth } from "../hooks/useAuth";
 import { LinearGradient } from 'expo-linear-gradient';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faTrash } from '@fortawesome/free-solid-svg-icons';
 import { faPenToSquare } from '@fortawesome/free-solid-svg-icons';
 import { getParkingsRequest, deleteParkingRequest, deleteParkingReset } from "../redux/slices/parkingSlice";
 import { addAlert } from "../redux/slices/alertSlice"
+import {hasPermission} from "../utils/functions"
 
 const ParkingList = ({ navigation, setActiveTab, setEditingParking }) => {
+    const { user } = useAuth();
     const dispatch = useDispatch();
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [parkingToDelete, setParkingToDelete] = useState(null);
@@ -116,21 +119,23 @@ const ParkingList = ({ navigation, setActiveTab, setEditingParking }) => {
                 <Text style={styles.cell}>{item.location}</Text>
                 <Text style={styles.cell}>{item.availability}</Text>
                 <View style={[styles.cell, { flexDirection: 'row', justifyContent: 'center' }]}>
-                    <TouchableOpacity
-                      style={styles.iconButton}
-                      onPress={() => {setEditingParking(item); setActiveTab("create")}}
-                    >
-                      <FontAwesomeIcon icon={faPenToSquare} size={22} />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={styles.iconButton}
-                      onPress={() => {
-                          setParkingToDelete(item);
-                          setShowConfirmModal(true);
-                      }}
-                    >
-                      <FontAwesomeIcon icon={faTrash} size={22} />
-                    </TouchableOpacity>
+                    {hasPermission(user, 'update-parking') &&
+                        <TouchableOpacity
+                            style={styles.iconButton}
+                            onPress={() => { setEditingParking(item); setActiveTab("create") }}
+                        >
+                            <FontAwesomeIcon icon={faPenToSquare} size={22} />
+                        </TouchableOpacity>}
+                    {hasPermission(user, 'delete-parking') &&
+                        <TouchableOpacity
+                          style={styles.iconButton}
+                          onPress={() => {
+                              setParkingToDelete(item);
+                              setShowConfirmModal(true);
+                          }}
+                        >
+                          <FontAwesomeIcon icon={faTrash} size={22} />
+                        </TouchableOpacity>}
                 </View>
             </View>
           )}

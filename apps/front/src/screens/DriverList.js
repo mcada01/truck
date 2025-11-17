@@ -1,12 +1,15 @@
 import React, { useEffect } from 'react';
 import { View, Text, Button, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { useAuth } from "../hooks/useAuth";
 import { useDispatch, useSelector } from "react-redux";
 import { LinearGradient } from 'expo-linear-gradient';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faFile } from '@fortawesome/free-solid-svg-icons';
 import { getUsersRequest } from '../redux/slices/userSlice';
+import {hasPermission} from "../utils/functions"
 
 const DriverList = ({ navigation, setReturnTab }) => {
+    const { user } = useAuth();
     const dispatch = useDispatch();
     const { dataGetUsersRequest } = useSelector((state) => state.users);
 
@@ -25,7 +28,7 @@ const DriverList = ({ navigation, setReturnTab }) => {
             <Text style={[styles.cell, styles.title]}>NAME</Text>
             <Text style={[styles.cell, styles.title]}>EMAIL</Text>
             <Text style={[styles.cell, styles.title]}>VEHICLE</Text>
-            <Text style={[styles.cell, styles.title]}>DOCS</Text>
+            <Text style={[styles.cell, styles.title]}>ACTION</Text>
         </View>
         <FlatList
           data={dataGetUsersRequest?.items?.filter(item => item.role.name === 'Driver')}
@@ -34,13 +37,15 @@ const DriverList = ({ navigation, setReturnTab }) => {
             <View style={styles.row}>
                 <Text style={styles.cell}>{item.first_name} {item.last_name}</Text>
                 <Text style={styles.cell}>{item.email_address}</Text>
-                <Text style={styles.cell}>{item.vehicle || 'No asignado'}</Text>
-                <TouchableOpacity
-                  style={styles.iconButton}
-                  onPress={() => {navigation.navigate("RegisterVehicle", { driver: item }), setReturnTab(false);}}
-                >
-                  <FontAwesomeIcon icon={faFile} size={22} />
-                </TouchableOpacity>
+                <Text style={styles.cell}>{item.vehicle?.brand || 'No assigned'}</Text>
+                {(hasPermission(user, 'create-vehicle') || hasPermission(user, 'update-vehicle')) && <View style={[styles.cell, { flexDirection: 'row', justifyContent: 'center' }]}>
+                    <TouchableOpacity
+                      style={styles.iconButton}
+                      onPress={() => {navigation.navigate("RegisterVehicle", { driver: item }), setReturnTab(false);}}
+                    >
+                      <FontAwesomeIcon icon={faFile} size={22} />
+                    </TouchableOpacity>
+                </View>}
             </View>
           )}
         />

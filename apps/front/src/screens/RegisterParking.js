@@ -144,7 +144,7 @@ const RegisterParking = ({setActiveTab, parking }) => {
             setCost(parking?.cost || null);
             setAmenitiesParkings(selectedAmenities || []);
             setTerms(parking?.terms || false);
-            setIsChecked(parking?.isChecked || false);
+            setIsChecked(parking?.terms || false);
             setComment(parking?.comment || '');
         }
     }, [parking])

@@ -14,6 +14,7 @@ import { getRolesRequest } from '../redux/slices/roleSlice'
 import { addAlert } from "../redux/slices/alertSlice"
 import HeaderWave from '../components/HeaderWave'
 import ModalTerms from '../components/ModalTerms'
+import hasPermission from "../utils/functions"
 
 const Register = ({navigation}) => {
     const [errorMessage, setErrorMessage] = useState('');
@@ -194,11 +195,6 @@ const Register = ({navigation}) => {
             setErrorMessage("");
           }
         }
-    };
-
-    const validateEmail = (email) => {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      return emailRegex.test(email);
     };
 
     const validatePassword = (password) => {
