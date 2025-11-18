@@ -28,7 +28,7 @@ const DriverList = ({ navigation, setReturnTab }) => {
             <Text style={[styles.cell, styles.title]}>NAME</Text>
             <Text style={[styles.cell, styles.title]}>EMAIL</Text>
             <Text style={[styles.cell, styles.title]}>VEHICLE</Text>
-            <Text style={[styles.cell, styles.title]}>ACTION</Text>
+            {(hasPermission(user, 'create-vehicle') || hasPermission(user, 'update-vehicle')) && <Text style={[styles.cell, styles.title]}>ACTION</Text>}
         </View>
         <FlatList
           data={dataGetUsersRequest?.items?.filter(item => item.role.name === 'Driver')}
@@ -41,7 +41,7 @@ const DriverList = ({ navigation, setReturnTab }) => {
                 {(hasPermission(user, 'create-vehicle') || hasPermission(user, 'update-vehicle')) && <View style={[styles.cell, { flexDirection: 'row', justifyContent: 'center' }]}>
                     <TouchableOpacity
                       style={styles.iconButton}
-                      onPress={() => {navigation.navigate("RegisterVehicle", { driver: item }), setReturnTab(false);}}
+                      onPress={() => {navigation.navigate("RegisterVehicle", { driver: item, fromProfile: true, }), setReturnTab(false);}}
                     >
                       <FontAwesomeIcon icon={faFile} size={22} />
                     </TouchableOpacity>

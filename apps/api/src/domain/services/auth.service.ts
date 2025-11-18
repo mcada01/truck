@@ -37,12 +37,12 @@ export class AuthService {
   }
 
   async validateLogin(loginDto: LoginDto) {
-    console.log('DTO:', loginDto);
     let checkUser = await this.userRepository.findOne<User>({
       relations: [
         'role',
         'role.permissionsRoles',
         'role.permissionsRoles.permission',
+        'vehicle',
       ],
       where: [
         {
@@ -50,7 +50,7 @@ export class AuthService {
         },
       ],
     });
-console.log('User:', checkUser);
+
     if (checkUser) {
       const isValidPass = await bcrypt.compare(
         loginDto.password,
