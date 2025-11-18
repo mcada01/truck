@@ -12,6 +12,7 @@ import { faShop, faCompass, faMessage, faHouse, faRightFromBracket } from '@fort
 import { WebView } from 'react-native-webview';
 import ParkingList from './ParkingList';
 import RegisterParking from './RegisterParking';
+import RegisterVehicle from './RegisterVehicle';
 import DriverList from './DriverList';
 import { getParkingsRequest } from "../redux/slices/parkingSlice";
 import {hasPermission} from "../utils/functions"
@@ -67,7 +68,19 @@ const HistoryScreen = () => (
 );
 
 const ProfileScreen = ({ navigation }) => {
+  const { user } = useAuth();
   const [returnTab, setReturnTab] = useState(true);
+
+  if (user?.role?.name !== 'Super Admin') {
+      return (
+      <View style={{ flex: 1, marginTop: 80 }}>
+        <RegisterVehicle
+          navigation={navigation}
+          route={{ params: { driver: user, fromProfile: true } }}
+        />
+      </View>
+      );
+  }
 
   useEffect(() => {
       const unsubscribe = navigation.addListener("focus", () => {
@@ -76,6 +89,8 @@ const ProfileScreen = ({ navigation }) => {
 
       return unsubscribe;
   }, [navigation]);
+
+  if (user?.role?.name !== 'Super Admin') return null;
 
   return (
       <View style={{ flex: 1 }}>
