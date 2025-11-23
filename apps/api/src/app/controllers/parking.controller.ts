@@ -10,6 +10,8 @@ Post,
 Query,
 Response,
 UseGuards,
+UploadedFiles,
+UseInterceptors,
 } from '@nestjs/common';
 import { ParkingService } from '../../domain/services/parking.service';
 import { AmenityParkingService } from '../../domain/services/amenity_parking.service';
@@ -22,6 +24,12 @@ import { Parking } from 'src/domain/entities/parking.entity';
 import { ILike } from 'typeorm';
 import { RequirePermission } from '../decorators/require-permission.decorator';
 import { AppPermissions } from '../enums/permission.enum';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { join } from 'path';
+import * as fs from 'fs';
+import * as path from 'path';
+import { ParkingImagesService } from '../../domain/services/parking_images.service';
 
 @ApiTags('parkings')
 @Controller('parkings')
@@ -29,6 +37,7 @@ export class ParkingController {
 constructor(
     private readonly _service: ParkingService,
     private readonly _serviceAmenityParking: AmenityParkingService,
+    private readonly _serviceParkingImages: ParkingImagesService,
   ) {}
 
   /**
@@ -159,8 +168,32 @@ constructor(
   })
   @UseGuards(JwtAuthGuard)
   @RequirePermission(AppPermissions.CreateParking)
+  @UseInterceptors(
+      FilesInterceptor('images', 20, {
+        storage: diskStorage({
+          destination: (req, file, cb) => {
+              const rootPath = process.cwd();
+              const uploadPath = path.resolve(rootPath, 'uploads', 'parkings');
+
+              if (!fs.existsSync(uploadPath)) {
+                fs.mkdirSync(uploadPath, { recursive: true });
+              }
+
+              cb(null, uploadPath);
+          },
+          filename: (req, file, cb) => {
+            const ext = file.originalname.split('.').pop();
+            const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}.${ext}`;
+            cb(null, unique);
+          },
+        })
+      }))
   @Post()
-  public async create(@Response() res, @Body() parkingDto: ParkingDto) {
+  public async create(@Response() res, @Body() parkingDto: ParkingDto, @UploadedFiles() images: Express.Multer.File[]) {
+    parkingDto.amenitiesParkings = parkingDto.amenitiesParkings
+        ? JSON.parse(parkingDto.amenitiesParkings)
+        : [];
+
     const parkingExists = await this._service.findOne({
       where: { name: parkingDto.name },
     });
@@ -191,6 +224,15 @@ constructor(
             }
         })
     }
+
+    if (images && images.length > 0) {
+      await this._serviceParkingImages.saveImages(
+        parking.idParking,
+        parkingDto.name,
+        images
+      );
+    }
+
     return res.status(HttpStatus.OK).json(parking);
   }
 
@@ -226,7 +268,8 @@ constructor(
   @UseGuards(JwtAuthGuard)
   @RequirePermission(AppPermissions.UpdateParking)
   @Patch('/:id')
-  public async update(@Param() param, @Response() res, @Body() body) {
+  @UseInterceptors(FilesInterceptor('images'))
+  public async update(@Param() param, @Response() res, @Body() body, @UploadedFiles() images: Express.Multer.File[]) {
     const parkingExists = await this._service.findOne({
       where: { name: body.name },
     });
@@ -237,7 +280,7 @@ constructor(
     }
 
     const options = { where: { idParking: param.id } };
-    const { amenitiesParkings, ...rest } = body;
+    const { amenitiesParkings, deleteImages, ...rest } = body;
     const parkingUpdated = await this._service.update(rest, options);
 
     if (parkingUpdated) {
@@ -277,9 +320,22 @@ constructor(
               }
             }
         }
-        return res.status(HttpStatus.OK).json(parkingUpdated);
 
+        if (deleteImages && deleteImages.length > 0) {
+          await this._serviceParkingImages.deleteImages(deleteImages);
+        }
+
+        if (images && images.length > 0) {
+          await this._serviceParkingImages.saveImages(
+            param.id,
+            body.name,
+            images
+          );
+        }
+
+        return res.status(HttpStatus.OK).json(parkingUpdated);
     }
+
     return res
       .status(HttpStatus.NOT_FOUND)
       .json({ message: "Parking doesn't exist" });

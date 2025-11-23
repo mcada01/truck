@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react'
 import * as Location from "expo-location"
-import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity, FlatList } from "react-native"
+import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity, FlatList, Image, ScrollView } from "react-native"
 import Icon from 'react-native-vector-icons/FontAwesome'
 import { RadioButton, TextInput as PaperTextInput, Button } from "react-native-paper"
+import * as ImagePicker from 'expo-image-picker';
 import { DatePickerModal } from "react-native-paper-dates"
 import { useDispatch, useSelector } from "react-redux"
 import { LinearGradient } from 'expo-linear-gradient'
@@ -26,6 +27,8 @@ const RegisterParking = ({setActiveTab, parking }) => {
     const [terms, setTerms] = useState(false);
     const [isChecked, setIsChecked] = useState(false);
     const [comment, setComment] = useState('');
+    const [parkingImages, setParkingImages] = useState([]);
+    const [deleteImages, setDeleteImages] = useState([]);
 
     const iconMap = {
       wifi: faWifi,
@@ -78,11 +81,10 @@ const RegisterParking = ({setActiveTab, parking }) => {
 //          return;
 //        }
 
-        const objData = {
+        let objData = {
           name,
           location,
           availability: Number(availability),
-          image: null,
           cost: Number(cost),
           terms: isChecked,
           amenitiesParkings,
@@ -90,6 +92,12 @@ const RegisterParking = ({setActiveTab, parking }) => {
           longitude: coords?.longitude || null,
           comment: comment || null,
         };
+
+        if (parking) {
+            objData = {...objData, newImages: parkingImages.filter(img => img.isNew === true), deleteImages}
+        } else {
+            objData = {...objData, images: parkingImages}
+        }
 
         if (parking) dispatch(updateParkingRequest({idParking: parking.idParking, parkingData: objData}));
         else dispatch(createParkingRequest(objData));
@@ -215,106 +223,174 @@ const RegisterParking = ({setActiveTab, parking }) => {
         }
     }, [dataCreateParkingRequest]);
 
+    const pickImage = async () => {
+      if (parkingImages.length >= 20) {
+        alert("You can only upload 20 images.");
+        return;
+      }
+
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        alert('Permissions are required to access gallery.');
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.7,
+      });
+
+      if (!result.canceled) {
+        setParkingImages(prev => [...prev, { uri: result.assets[0].uri, isNew: true }]);
+      }
+    };
+
+    const removeImage = (index) => {
+      setParkingImages(prev => {
+        const img = prev[index];
+
+        if (!img.isNew && img.id) {
+          setDeleteImages(d => [...d, img.id]);
+        }
+
+        return prev.filter((_, i) => i !== index);
+      });
+    };
+
     return (
         <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>
             {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
-            <View style={{marginHorizontal: 20, width: '80%'}}>
-                <TextInput
-                    style={styles.field}
-                    onChangeText={setName}
-                    value={name}
-                    autoComplete="off"
-                    autoCorrect={false}
-                    spellCheck={false}
-                    placeholder="Name"
-                    placeholderTextColor="white"/>
-                <TextInput
-                    style={styles.field}
-                    onChangeText={setLocation}
-                    value={location}
-                    autoComplete="off"
-                    autoCorrect={false}
-                    spellCheck={false}
-                    placeholder="Location"
-                    placeholderTextColor="white"/>
-                <TextInput
-                  style={styles.field}
-                  value={availability}
-                  onChangeText={(text) => {
-                    const numericValue = text.replace(/[^0-9]/g, '');
-                    setAvailability(numericValue);
-                  }}
-                  keyboardType="numeric"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  autoCorrect={false}
-                  spellCheck={false}
-                  textContentType="none"
-                  placeholder="Availability"
-                  placeholderTextColor="white"
-                />
-                <TextInput
-                  style={styles.field}
-                  value={cost}
-                  onChangeText={(text) => {
-                    const numericValue = text.replace(/[^0-9]/g, '');
-                    setCost(numericValue);
-                  }}
-                  keyboardType="numeric"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  autoCorrect={false}
-                  spellCheck={false}
-                  textContentType="none"
-                  placeholder="Cost"
-                  placeholderTextColor="white"
-                />
-                <TextInput
-                    style={styles.field}
-                    onChangeText={setComment}
-                    value={comment}
-                    autoComplete="off"
-                    autoCorrect={false}
-                    spellCheck={false}
-                    placeholder="Comment"
-                    placeholderTextColor="white"/>
-                <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
-                    <View style={{ flexDirection: "row", alignItems: "center" }}>
-                        <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
-                        <Text style={{ marginLeft: 20 }}>Accept Terms and Conditions</Text>
-                    </View>
-                </TouchableOpacity>
-                <Text style={{ fontWeight: 'bold', fontSize: 16 }}>Details</Text>
-                <FlatList
-                  data={dataGetAmenitiesRequest?.items}
-                  keyExtractor={(item) => item.idAmenity.toString()}
-                  numColumns={4}
-                  renderItem={({ item }) => (
-                    <TouchableOpacity
-                      style={styles.item}
-                      onPress={() => toggleAmenity(item.idAmenity)}
-                    >
-                      <View style={[styles.checkbox, amenitiesParkings.includes(item.idAmenity) && styles.checked]} />
-                      {iconMap[item.icon] && (
-                          <FontAwesomeIcon icon={iconMap[item.icon]} size={24} color="#007bffa3" />
-                      )}
-                      <Text style={styles.label2}>{item.name}</Text>
+            <ScrollView
+                contentContainerStyle={styles.scroll}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="always"
+              >
+                <View style={{marginHorizontal: 20, width: '80%'}}>
+                    <TextInput
+                        style={styles.field}
+                        onChangeText={setName}
+                        value={name}
+                        autoComplete="off"
+                        autoCorrect={false}
+                        spellCheck={false}
+                        placeholder="Name"
+                        placeholderTextColor="white"/>
+                    <TextInput
+                        style={styles.field}
+                        onChangeText={setLocation}
+                        value={location}
+                        autoComplete="off"
+                        autoCorrect={false}
+                        spellCheck={false}
+                        placeholder="Location"
+                        placeholderTextColor="white"/>
+                    <TextInput
+                      style={styles.field}
+                      value={availability}
+                      onChangeText={(text) => {
+                        const numericValue = text.replace(/[^0-9]/g, '');
+                        setAvailability(numericValue);
+                      }}
+                      keyboardType="numeric"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      autoCorrect={false}
+                      spellCheck={false}
+                      textContentType="none"
+                      placeholder="Availability"
+                      placeholderTextColor="white"
+                    />
+                    <TextInput
+                      style={styles.field}
+                      value={cost}
+                      onChangeText={(text) => {
+                        const numericValue = text.replace(/[^0-9]/g, '');
+                        setCost(numericValue);
+                      }}
+                      keyboardType="numeric"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      autoCorrect={false}
+                      spellCheck={false}
+                      textContentType="none"
+                      placeholder="Cost"
+                      placeholderTextColor="white"
+                    />
+                    <TouchableOpacity style={styles.uploadButton} onPress={pickImage}>
+                      <Text style={{ color: 'white' }}>Load Image</Text>
                     </TouchableOpacity>
-                  )}
-                />
-                <Pressable
-                    style={styles.buttonSave}
-                    onPress={handleSave}>
-                    <Text style={styles.textButton}>{parking ? 'Update parking' : 'Create parking'}</Text>
-                </Pressable>
-            </View>
+                    {parkingImages.length > 0 &&
+                    <View pointerEvents="box-none">
+                        <FlatList
+                             data={parkingImages}
+                             keyExtractor={(_, index) => index.toString()}
+                             numColumns={2}
+                             scrollEnabled={false}
+                             style={{ marginTop: 15 }}
+                             renderItem={({ item, index }) => (
+                                <View style={styles.imageWrapper}>
+                                    <Image source={{ uri: item.uri }} style={styles.image} />
+
+                                    <TouchableOpacity
+                                      style={styles.deleteButton}
+                                      onPress={() => removeImage(index)}
+                                    >
+                                      <Icon name="close" size={18} color="#fff" />
+                                    </TouchableOpacity>
+                                </View>
+                             )}
+                        />
+                    </View>}
+                    <TextInput
+                        style={styles.field}
+                        onChangeText={setComment}
+                        value={comment}
+                        autoComplete="off"
+                        autoCorrect={false}
+                        spellCheck={false}
+                        placeholder="Comment"
+                        placeholderTextColor="white"/>
+                    <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
+                        <View style={{ flexDirection: "row", alignItems: "center" }}>
+                            <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
+                            <Text style={{ marginLeft: 20 }}>Accept Terms and Conditions</Text>
+                        </View>
+                    </TouchableOpacity>
+                    <Text style={{ fontWeight: 'bold', fontSize: 16 }}>Details</Text>
+                    <FlatList
+                      data={dataGetAmenitiesRequest?.items}
+                      keyExtractor={(item) => item.idAmenity.toString()}
+                      numColumns={4}
+                      scrollEnabled={false}
+                      renderItem={({ item }) => (
+                        <TouchableOpacity
+                          style={styles.item}
+                          onPress={() => toggleAmenity(item.idAmenity)}
+                        >
+                          <View style={[styles.checkbox, amenitiesParkings.includes(item.idAmenity) && styles.checked]} />
+                          {iconMap[item.icon] && (
+                              <FontAwesomeIcon icon={iconMap[item.icon]} size={24} color="#007bffa3" />
+                          )}
+                          <Text style={styles.label2}>{item.name}</Text>
+                        </TouchableOpacity>
+                      )}
+                    />
+                    <Pressable
+                        style={styles.buttonSave}
+                        onPress={handleSave}>
+                        <Text style={styles.textButton}>{parking ? 'Update parking' : 'Create parking'}</Text>
+                    </Pressable>
+                </View>
+            </ScrollView>
         </LinearGradient>
     )
 }
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1, justifyContent: 'flex-end', alignItems: 'center'
+        flex: 1
     },
     field: {
         marginBottom: 10,
@@ -390,6 +466,38 @@ const styles = StyleSheet.create({
         marginTop: 5,
         fontSize: 14,
         color: '#333',
+    },
+    uploadButton: {
+        backgroundColor: '#007bffa3',
+        marginBottom: 10,
+        padding: 10,
+        borderRadius: 8,
+        alignItems: 'center',
+    },
+    image: {
+        width: 150,
+        height: 100,
+        margin: 5,
+        borderRadius: 10,
+    },
+    imageWrapper: {
+        position: "relative",
+        margin: 5,
+    },
+    deleteButton: {
+        position: "absolute",
+        top: 5,
+        right: 5,
+        backgroundColor: "rgba(0,0,0,0.6)",
+        width: 24,
+        height: 24,
+        borderRadius: 12,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    scroll: {
+      paddingVertical: 30,
+      alignItems: "center",
     },
 });
 

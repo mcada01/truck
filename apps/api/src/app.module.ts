@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 import { AppService } from './app.service';
 import configuration from '../config/configuration';
 import { ConfigModule } from '@nestjs/config';
@@ -19,9 +21,14 @@ import { BookingModule } from './infrastructure/modules/booking.module';
 import { PaymentModule } from './infrastructure/modules/payment.module';
 import { CollectionModule } from './infrastructure/modules/collection.module';
 import { RatingModule } from './infrastructure/modules/rating.module';
+import { ParkingImagesModule } from './infrastructure/modules/parking_images.module';
 
 @Module({
   imports: [
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'uploads'),
+      serveRoot: '/uploads',
+    }),
     ConfigModule.forRoot({
       isGlobal: true,
       load: [configuration],
@@ -42,6 +49,7 @@ import { RatingModule } from './infrastructure/modules/rating.module';
     PaymentModule,
     CollectionModule,
     RatingModule,
+    ParkingImagesModule,
   ],
   providers: [AppService, MailService],
 })
