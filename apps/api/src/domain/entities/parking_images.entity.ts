@@ -1,4 +1,4 @@
-import { BaseEntity, Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { BaseEntity, Column, Entity, ManyToOne, PrimaryGeneratedColumn, JoinColumn } from 'typeorm';
 import { Parking } from './parking.entity';
 
 @Entity('tbl_parking_images')
@@ -16,5 +16,6 @@ fileName: string;
 createdAt: Date;
 
 @ManyToOne(() => Parking, parking => parking.images)
+@JoinColumn({ name: 'idParking' })
 parking: Parking;
 }

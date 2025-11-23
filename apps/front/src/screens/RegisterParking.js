@@ -16,12 +16,12 @@ import HeaderWave from '../components/HeaderWave'
 import { getAmenitiesRequest } from "../redux/slices/amenitySlice"
 
 const RegisterParking = ({setActiveTab, parking }) => {
+    const API_URL = process.env.EXPO_PUBLIC_API_URL;
     const dispatch = useDispatch();
     const [errorMessage, setErrorMessage] = useState('');
     const [name, setName] = useState("");
     const [location, setLocation] = useState("");
     const [availability, setAvailability] = useState(null);
-    const [image, setImage] = useState(null);
     const [cost, setCost] = useState(null);
     const [amenitiesParkings, setAmenitiesParkings] = useState([]);
     const [terms, setTerms] = useState(false);
@@ -148,12 +148,24 @@ const RegisterParking = ({setActiveTab, parking }) => {
             setName(parking?.name || '');
             setLocation(parking?.location || '');
             setAvailability(parking?.availability || null);
-            setImage(null);
             setCost(parking?.cost || null);
             setAmenitiesParkings(selectedAmenities || []);
             setTerms(parking?.terms || false);
             setIsChecked(parking?.terms || false);
             setComment(parking?.comment || '');
+
+            if (parking.images && parking.images.length > 0) {
+                const loaded = parking.images.map(img => ({
+                    uri: `${API_URL.replace('/api/v1', '')}/uploads/parkings/${img.fileName}`,
+                    existing: true,
+                    fileName: img.fileName,
+                    idParkingImages: img.idParkingImages
+                }));
+
+                setParkingImages(loaded);
+            } else {
+                setParkingImages([]);
+            }
         }
     }, [parking])
 

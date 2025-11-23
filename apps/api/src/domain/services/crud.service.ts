@@ -19,32 +19,35 @@ export class CrudService<T extends BaseEntity> {
   constructor(private readonly genericRepository: Repository<T>) {}
 
   async paginate(options: PaginateOptions) {
-    const { page, offset } = {
-      page: Number(options.page ? options.page : 1),
-      offset: Number(options.offset ? options.offset : 25),
+    const page = Number(options.page || 1);
+    const offset = Number(options.offset || 25);
+
+    const start = (page - 1) * offset;
+
+    const findOptions: any = {
+      where: options.where,
+      order: options.order,
+      skip: start,
+      take: offset,
     };
 
-    const end = page * offset;
-    const start = end - offset;
+    // 🔥 Mantener relaciones si vienen del controller
+    if (options.relations) {
+      findOptions.relations = options.relations;
+    }
 
-    const [rows, count] = await this.genericRepository.findAndCount({
-      ...(options as any),
-      ...(options.offset && { take: options.offset * 1 }),
-      skip: start,
-    });
+    const [rows, count] = await this.genericRepository.findAndCount(findOptions);
 
     const total = count;
     const totalPages = Math.ceil(total / offset);
-    const next = page + 1 <= totalPages ? page + 1 : null;
-    const prev = page - 1 >= 1 ? page - 1 : null;
 
     return {
       total,
       page,
       totalPages,
       items: rows,
-      next,
-      prev,
+      next: page + 1 <= totalPages ? page + 1 : null,
+      prev: page - 1 >= 1 ? page - 1 : null,
     };
   }
 

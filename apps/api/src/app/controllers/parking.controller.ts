@@ -21,7 +21,7 @@ import { JwtAuthGuard } from '../guards/jwt.guard';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { PaginateResponseDto } from 'src/domain/dto/paginated-response.dto';
 import { Parking } from 'src/domain/entities/parking.entity';
-import { ILike } from 'typeorm';
+import { ILike, Raw } from 'typeorm';
 import { RequirePermission } from '../decorators/require-permission.decorator';
 import { AppPermissions } from '../enums/permission.enum';
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -85,20 +85,14 @@ constructor(
       page,
       offset,
       order: { idParking: 'DESC' },
-      relations: ['amenitiesParkings'],
-      where: [
-        ...(search !== null && search !== undefined && search != ''
-          ? [
-              {
-                location: ILike(`%${search}%`),
-              },
-              {
-                name: ILike(`%${search}%`),
-              },
-            ]
-          : []),
-      ],
+      relations: ['amenitiesParkings', 'images'],
+      where: search
+          ? {
+              name: Raw(alias => `${alias} ILIKE '%${search}%' OR "parking"."location" ILIKE '%${search}%'`)
+            }
+          : {}
     });
+    console.log("BD IMAGES:", parkings.items.map(p => p.images));
     return res.status(HttpStatus.OK).json(parkings);
   }
 
