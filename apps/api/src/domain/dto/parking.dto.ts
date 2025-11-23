@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty } from 'class-validator';
 import { AmenityParking } from '../entities/amenity_parking.entity';
+import { ParkingImages } from '../entities/parking_images.entity';
 
 export class ParkingDto {
     @ApiProperty()
@@ -12,10 +13,6 @@ export class ParkingDto {
     @ApiProperty()
     @IsNotEmpty()
     availability: number;
-    @ApiProperty({
-    required: false,
-    })
-    image: string;
     @ApiProperty()
     @IsNotEmpty()
     cost: number;
@@ -24,7 +21,7 @@ export class ParkingDto {
     terms: boolean;
     @ApiProperty()
     @IsNotEmpty()
-    amenitiesParkings: AmenityParking[];
+    amenitiesParkings: any;
     @ApiProperty({
     required: false,
     })
@@ -37,4 +34,12 @@ export class ParkingDto {
     required: false,
     })
     comment: string;
+    @ApiProperty({
+    required: false,
+    })
+    images?: ParkingImages[];
+    @ApiProperty({
+    required: false,
+    })
+    deleteImages: number[];
 }

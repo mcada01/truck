@@ -17,6 +17,7 @@ import { Booking } from 'src/domain/entities/booking.entity';
 import { Payment } from 'src/domain/entities/payment.entity';
 import { Collection } from 'src/domain/entities/collection.entity';
 import { Rating } from 'src/domain/entities/rating.entity';
+import { ParkingImages } from 'src/domain/entities/parking_images.entity';
 
 export const databaseProviders = [
   {
@@ -48,6 +49,7 @@ export const databaseProviders = [
           Payment,
           Collection,
           Rating,
+          ParkingImages,
         ],
         synchronize: true,
         logging: false,

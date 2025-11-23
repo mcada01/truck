@@ -29,7 +29,6 @@ reducers: {
       state.dataErrorUpdateAmenitiesRequest = null;
     },
     getAmenitiesSuccess: (state, action: PayloadAction<PaginateResult<Amenity>>) => {
-        console.log('data', action.payload)
       state.dataGetAmenitiesRequest = action.payload;
       state.requestingGetAmenitiesRequest = false;
       state.successfulGetAmenitiesRequest = true;
