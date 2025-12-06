@@ -13,6 +13,7 @@ const axiosInstance: AxiosInstance = axios.create({
 // 🔥 Secure interceptor
 axiosInstance.interceptors.request.use(
   async (config) => {
+    await AsyncStorage.clear();
     const token = await AsyncStorage.getItem("access_token");
 
     if (!config.headers) config.headers = {};

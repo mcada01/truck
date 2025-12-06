@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CrudService } from './crud.service';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { ParkingImages } from '../entities/parking_images.entity';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -45,19 +45,21 @@ export class ParkingImagesService extends CrudService<ParkingImages> {
     }
 
     async deleteImages(imageIds: number[]) {
-        const imgs = await ParkingImages.findByIds(imageIds);
+        if (!Array.isArray(imageIds) || imageIds.length === 0) return;
+
+        const imgs = await ParkingImages.find({
+            where: { idParkingImages: In(imageIds) }
+        });
 
         for (const img of imgs) {
-          const fullPath = path.join(this.uploadPath, img.fileName);
+            const fullPath = path.join(this.uploadPath, img.fileName);
 
-          if (fs.existsSync(fullPath)) {
-            fs.unlinkSync(fullPath); // 💥 Eliminar archivo físico
-          }
+            if (fs.existsSync(fullPath)) {
+                fs.unlinkSync(fullPath);
+            }
 
-          await img.remove(); // 💥 Eliminar registro en BD
+            await ParkingImages.delete(img.idParkingImages);
         }
-
-        return true;
     }
 
     private slug(text: string) {

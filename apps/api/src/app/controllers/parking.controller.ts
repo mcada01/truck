@@ -21,7 +21,7 @@ import { JwtAuthGuard } from '../guards/jwt.guard';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { PaginateResponseDto } from 'src/domain/dto/paginated-response.dto';
 import { Parking } from 'src/domain/entities/parking.entity';
-import { ILike } from 'typeorm';
+import { ILike, Raw } from 'typeorm';
 import { RequirePermission } from '../decorators/require-permission.decorator';
 import { AppPermissions } from '../enums/permission.enum';
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -85,20 +85,14 @@ constructor(
       page,
       offset,
       order: { idParking: 'DESC' },
-      relations: ['amenitiesParkings'],
-      where: [
-        ...(search !== null && search !== undefined && search != ''
-          ? [
-              {
-                location: ILike(`%${search}%`),
-              },
-              {
-                name: ILike(`%${search}%`),
-              },
-            ]
-          : []),
-      ],
+      relations: ['amenitiesParkings', 'images'],
+      where: search
+          ? {
+              name: Raw(alias => `${alias} ILIKE '%${search}%' OR "parking"."location" ILIKE '%${search}%'`)
+            }
+          : {}
     });
+
     return res.status(HttpStatus.OK).json(parkings);
   }
 
@@ -268,77 +262,109 @@ constructor(
   @UseGuards(JwtAuthGuard)
   @RequirePermission(AppPermissions.UpdateParking)
   @Patch('/:id')
-  @UseInterceptors(FilesInterceptor('images'))
-  public async update(@Param() param, @Response() res, @Body() body, @UploadedFiles() images: Express.Multer.File[]) {
-    const parkingExists = await this._service.findOne({
-      where: { name: body.name },
-    });
-    if (parkingExists && param.id != parkingExists.idParking) {
-      return res
-        .status(HttpStatus.FOUND)
-        .json({ message: 'Parking already exists' });
-    }
+  @UseInterceptors(
+      FilesInterceptor('images', 20, {
+        storage: diskStorage({
+          destination: (req, file, cb) => {
+              const rootPath = process.cwd();
+              const uploadPath = path.resolve(rootPath, 'uploads', 'parkings');
 
-    const options = { where: { idParking: param.id } };
-    const { amenitiesParkings, deleteImages, ...rest } = body;
-    const parkingUpdated = await this._service.update(rest, options);
-
-    if (parkingUpdated) {
-        if (body?.amenitiesParkings?.length > 0) {
-            const amenityParkings = await this._serviceAmenityParking.findAll({
-              where: { idParking: body.idParking },
-            });
-
-            const currentAmenities = amenityParkings.map(
-              (amenityparking) => amenityparking.idAmenity,
-            );
-
-            const newAmenitiesParkings = body.amenitiesParkings;
-
-            const missingAmenities = currentAmenities.filter(
-              (amenity) => !newAmenitiesParkings.includes(amenity),
-            );
-
-            const addedAmenities = newAmenitiesParkings.filter(
-              (amenity) => !currentAmenities.includes(amenity),
-            );
-
-            if (missingAmenities.length > 0) {
-              for (const element of missingAmenities) {
-                await this._serviceAmenityParking.delete({
-                  where: { idParking: body.idParking, idAmenity: Number(element) },
-                });
+              if (!fs.existsSync(uploadPath)) {
+                fs.mkdirSync(uploadPath, { recursive: true });
               }
-            }
 
-            if (addedAmenities.length > 0) {
-              for (const element of addedAmenities) {
-                await this._serviceAmenityParking.create({
-                  idParking: body.idParking,
-                  idAmenity: Number(element),
-                });
-              }
-            }
+              cb(null, uploadPath);
+          },
+          filename: (req, file, cb) => {
+            const ext = file.originalname.split('.').pop();
+            const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}.${ext}`;
+            cb(null, unique);
+          },
+        })
+      }))
+  public async update(@Param() param, @Response() res, @Body() body, @UploadedFiles() uploadedImages: Express.Multer.File[]) {
+      let { amenitiesParkings, deleteImages, newImages, images: imagesFromBody,  ...rest } = body;
+
+      if (typeof amenitiesParkings === "string") {
+        try {
+          amenitiesParkings = JSON.parse(amenitiesParkings);
+        } catch {
+          amenitiesParkings = [];
+        }
+      }
+
+      if (!Array.isArray(amenitiesParkings)) {
+        amenitiesParkings = [];
+      }
+
+      if (typeof deleteImages === "string") {
+        try {
+          deleteImages = JSON.parse(deleteImages);
+        } catch {
+          deleteImages = deleteImages.split(",").map(Number);
+        }
+      }
+
+      if (!Array.isArray(deleteImages)) {
+        deleteImages = [];
+      }
+
+      const parkingExists = await this._service.findOne({
+        where: { name: body.name },
+      });
+
+      if (parkingExists && param.id != parkingExists.idParking) {
+        return res.status(HttpStatus.FOUND).json({ message: 'Parking already exists' });
+      }
+
+      const options = { where: { idParking: param.id } };
+
+      const parkingUpdated = await this._service.update(rest, options);
+
+      if (parkingUpdated) {
+
+        const amenityParkingsDB = await this._serviceAmenityParking.findAll({
+          where: { idParking: Number(param.id) },
+        });
+
+        const currentAmenities = amenityParkingsDB.map(a => a.idAmenity);
+        const newAmenities = amenitiesParkings;
+
+        const missingAmenities = currentAmenities.filter(a => !newAmenities.includes(a));
+        const addedAmenities = newAmenities.filter(a => !currentAmenities.includes(a));
+
+        for (const id of missingAmenities) {
+          await this._serviceAmenityParking.delete({
+            where: { idParking: Number(param.id), idAmenity: Number(id) },
+          });
         }
 
-        if (deleteImages && deleteImages.length > 0) {
+        for (const id of addedAmenities) {
+          await this._serviceAmenityParking.create({
+            idParking: Number(param.id),
+            idAmenity: Number(id),
+          });
+        }
+
+    console.log("DELETE IMAGES BACKEND (tipo):", typeof deleteImages);
+console.log("DELETE IMAGES BACKEND (valores):", deleteImages);
+
+        if (deleteImages.length > 0) {
           await this._serviceParkingImages.deleteImages(deleteImages);
         }
 
-        if (images && images.length > 0) {
+        if (uploadedImages && uploadedImages.length > 0) {
           await this._serviceParkingImages.saveImages(
-            param.id,
+            Number(param.id),
             body.name,
-            images
+            uploadedImages
           );
         }
 
         return res.status(HttpStatus.OK).json(parkingUpdated);
-    }
+      }
 
-    return res
-      .status(HttpStatus.NOT_FOUND)
-      .json({ message: "Parking doesn't exist" });
+      return res.status(HttpStatus.NOT_FOUND).json({ message: "Parking doesn't exist" });
   }
 
   @ApiOperation({ summary: 'Delete parking' })
