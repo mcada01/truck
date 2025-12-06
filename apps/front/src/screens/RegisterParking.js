@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import * as Location from "expo-location"
-import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity, FlatList, Image, ScrollView } from "react-native"
+import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity, FlatList, Image, ScrollView, Dimensions } from "react-native"
 import Icon from 'react-native-vector-icons/FontAwesome'
 import { RadioButton, TextInput as PaperTextInput, Button } from "react-native-paper"
 import * as ImagePicker from 'expo-image-picker';
@@ -29,6 +29,9 @@ const RegisterParking = ({setActiveTab, parking }) => {
     const [comment, setComment] = useState('');
     const [parkingImages, setParkingImages] = useState([]);
     const [deleteImages, setDeleteImages] = useState([]);
+
+    const screenWidth = Dimensions.get("window").width;
+    const imageSize = (screenWidth / 2) - 20;
 
     const iconMap = {
       wifi: faWifi,
@@ -94,7 +97,7 @@ const RegisterParking = ({setActiveTab, parking }) => {
         };
 
         if (parking) {
-            objData = {...objData, newImages: parkingImages.filter(img => img.isNew === true), deleteImages}
+            objData = {...objData, images: parkingImages.filter(img => img.isNew === true), deleteImages}
         } else {
             objData = {...objData, images: parkingImages}
         }
@@ -336,23 +339,29 @@ const RegisterParking = ({setActiveTab, parking }) => {
                     {parkingImages.length > 0 &&
                     <View pointerEvents="box-none">
                         <FlatList
-                             data={parkingImages}
-                             keyExtractor={(_, index) => index.toString()}
-                             numColumns={2}
-                             scrollEnabled={false}
-                             style={{ marginTop: 15 }}
-                             renderItem={({ item, index }) => (
-                                <View style={styles.imageWrapper}>
-                                    <Image source={{ uri: item.uri }} style={styles.image} />
+                          data={parkingImages}
+                          keyExtractor={(_, index) => index.toString()}
+                          numColumns={2}
+                          scrollEnabled={false}
+                          style={{ marginTop: 15 }}
+                          renderItem={({ item, index }) => (
+                            <View style={styles.itemWrapper}>
+                              <View style={styles.imageWrapper}>
+                                <Image
+                                  source={{ uri: item.uri }}
+                                  style={styles.image}
+                                  resizeMode="cover"
+                                />
 
-                                    <TouchableOpacity
-                                      style={styles.deleteButton}
-                                      onPress={() => removeImage(index)}
-                                    >
-                                      <Icon name="close" size={18} color="#fff" />
-                                    </TouchableOpacity>
-                                </View>
-                             )}
+                                <TouchableOpacity
+                                  style={styles.deleteButton}
+                                  onPress={() => removeImage(index)}
+                                >
+                                  <Icon name="close" size={18} color="#fff" />
+                                </TouchableOpacity>
+                              </View>
+                            </View>
+                          )}
                         />
                     </View>}
                     <TextInput
@@ -486,26 +495,31 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         alignItems: 'center',
     },
-    image: {
-        width: 150,
-        height: 100,
-        margin: 5,
-        borderRadius: 10,
+    itemWrapper: {
+        flex: 1,
+        paddingHorizontal: 5,
+        paddingVertical: 5,
     },
     imageWrapper: {
-        position: "relative",
-        margin: 5,
+        position: 'relative',
+        borderRadius: 10,
+        overflow: 'hidden',
+        backgroundColor: '#eee',
+    },
+    image: {
+        width: '100%',
+        aspectRatio: 3 / 2,
     },
     deleteButton: {
-        position: "absolute",
-        top: 5,
-        right: 5,
-        backgroundColor: "rgba(0,0,0,0.6)",
+        position: 'absolute',
+        top: 6,
+        right: 6,
+        backgroundColor: 'rgba(0,0,0,0.6)',
         width: 24,
         height: 24,
         borderRadius: 12,
-        justifyContent: "center",
-        alignItems: "center",
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     scroll: {
       paddingVertical: 30,

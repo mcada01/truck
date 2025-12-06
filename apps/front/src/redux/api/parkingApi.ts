@@ -60,7 +60,7 @@ export const updateParking = async ({idParking, parkingData}: { idParking: numbe
 
     if (parkingData.deleteImages) {
         parkingData.deleteImages.forEach((id) => {
-          formData.append("deleteImages[]", id.toString());
+          formData.append("deleteImages", id.toString());
         });
     }
 
