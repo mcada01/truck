@@ -346,9 +346,6 @@ constructor(
           });
         }
 
-    console.log("DELETE IMAGES BACKEND (tipo):", typeof deleteImages);
-console.log("DELETE IMAGES BACKEND (valores):", deleteImages);
-
         if (deleteImages.length > 0) {
           await this._serviceParkingImages.deleteImages(deleteImages);
         }

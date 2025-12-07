@@ -97,7 +97,7 @@ const RegisterParking = ({setActiveTab, parking }) => {
         };
 
         if (parking) {
-            objData = {...objData, images: parkingImages.filter(img => img.isNew === true), deleteImages}
+            objData = {...objData, newImages: parkingImages.filter(img => img.isNew === true), deleteImages}
         } else {
             objData = {...objData, images: parkingImages}
         }
@@ -266,8 +266,8 @@ const RegisterParking = ({setActiveTab, parking }) => {
       setParkingImages(prev => {
         const img = prev[index];
 
-        if (!img.isNew && img.id) {
-          setDeleteImages(d => [...d, img.id]);
+        if (!img.isNew && img.idParkingImages) {
+          setDeleteImages(d => [...d, img.idParkingImages]);
         }
 
         return prev.filter((_, i) => i !== index);
