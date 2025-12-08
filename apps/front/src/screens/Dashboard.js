@@ -132,34 +132,55 @@ const ProfileScreen = ({ navigation }) => {
   );
 };
 
-const ParkingScreen = ({ navigation }) => {
+const ParkingScreen = ({ navigation, route }) => {
   const { user } = useAuth();
+  const selectedLocation = route.params?.selectedLocation;
+  const editingParkingParam = route.params?.editingParking;
   const [activeTab, setActiveTab] = useState("list");
   const [editingParking, setEditingParking] = useState(null);
 
-  useFocusEffect(
-      useCallback(() => {
+  useEffect(() => {
+    if (selectedLocation) {
+      setActiveTab("create");
+    }
+  }, [selectedLocation]);
+
+  useEffect(() => {
+    if (editingParkingParam) {
+      setEditingParking(editingParkingParam);
+    }
+  }, [editingParkingParam]);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("focus", () => {
+      const from = route.params?.from;
+
+      if (from !== "MarkLocation") {
         setActiveTab("list");
         setEditingParking(null);
-      }, [])
-  );
+        navigation.setParams({ from: undefined, selectedLocation: undefined, editingParking: undefined });
+      }
+    });
+
+    return unsubscribe;
+  }, [navigation, route.params]);
 
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.submenu}>
         <Button
           title="🅿️ List"
-          onPress={() => setActiveTab("list")}
+          onPress={() => {setActiveTab("list");navigation.setParams({ from: undefined, selectedLocation: undefined, editingParking: undefined });}}
           color={activeTab === "list" ? "#007bff" : "gray"}
         />
         {hasPermission(user, 'create-parking') && <Button
           title="New parking"
-          onPress={() => {setEditingParking(null);setActiveTab("create");}}
+          onPress={() => {setEditingParking(null);setActiveTab("create");navigation.setParams({ from: undefined, selectedLocation: undefined, editingParking: undefined });}}
           color={activeTab === "create" ? "#007bff" : "gray"}
         />}
       </View>
 
-      {activeTab === "list" ? <ParkingList navigation={navigation} setActiveTab={setActiveTab} setEditingParking={setEditingParking}/> : <RegisterParking setActiveTab={setActiveTab} parking={editingParking}/>}
+      {activeTab === "list" ? <ParkingList navigation={navigation} setActiveTab={setActiveTab} setEditingParking={setEditingParking}/> : <RegisterParking setActiveTab={setActiveTab} parking={editingParking} navigation={navigation} selectedLocation={selectedLocation}/>}
     </View>
   );
 };
@@ -214,7 +235,13 @@ const Dashboard = ({ navigation }) => {
     >
       <Tab.Screen name="Explore" component={ExploreScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
-      <Tab.Screen name="Parkings" component={ParkingScreen} />
+      <Tab.Screen name="Parkings"
+        component={ParkingScreen}
+        listeners={{
+        blur: (e) => {
+          navigation.setParams({ from: undefined, selectedLocation: undefined, editingParking: undefined });
+        },
+      }}/>
       <Tab.Screen name="Profile" component={ProfileScreen} />
       <Tab.Screen name="Logout" component={LogoutScreen} />
     </Tab.Navigator>

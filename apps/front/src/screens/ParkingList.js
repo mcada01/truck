@@ -115,14 +115,14 @@ const ParkingList = ({ navigation, setActiveTab, setEditingParking }) => {
           keyExtractor={(item) => item.idParking.toString()}
           renderItem={({ item }) => (
             <View style={styles.row}>
-                <Text style={styles.cell}>{item.name}</Text>
-                <Text style={styles.cell}>{item.location}</Text>
+                <Text style={styles.cell} numberOfLines={2} ellipsizeMode="tail">{item.name}</Text>
+                <Text style={styles.cell} numberOfLines={2} ellipsizeMode="tail">{item.location}</Text>
                 <Text style={styles.cell}>{item.availability}</Text>
                 <View style={[styles.cell, { flexDirection: 'row', justifyContent: 'center' }]}>
                     {hasPermission(user, 'update-parking') &&
                         <TouchableOpacity
                             style={styles.iconButton}
-                            onPress={() => { setEditingParking(item); setActiveTab("create") }}
+                            onPress={() => { setEditingParking(item); setActiveTab("create"); navigation.setParams({ editingParkingParam: item, selectedLocation: undefined }); }}
                         >
                             <FontAwesomeIcon icon={faPenToSquare} size={22} />
                         </TouchableOpacity>}
