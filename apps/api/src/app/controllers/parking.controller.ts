@@ -85,7 +85,7 @@ constructor(
       page,
       offset,
       order: { idParking: 'DESC' },
-      relations: ['amenitiesParkings', 'images'],
+      relations: ['amenitiesParkings', 'images', 'amenitiesParkings.amenity'],
       where: search
           ? {
               name: Raw(alias => `${alias} ILIKE '%${search}%' OR "parking"."location" ILIKE '%${search}%'`)
@@ -345,9 +345,6 @@ constructor(
             idAmenity: Number(id),
           });
         }
-
-    console.log("DELETE IMAGES BACKEND (tipo):", typeof deleteImages);
-console.log("DELETE IMAGES BACKEND (valores):", deleteImages);
 
         if (deleteImages.length > 0) {
           await this._serviceParkingImages.deleteImages(deleteImages);

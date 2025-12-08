@@ -15,7 +15,7 @@ import { addAlert } from "../redux/slices/alertSlice"
 import HeaderWave from '../components/HeaderWave'
 import { getAmenitiesRequest } from "../redux/slices/amenitySlice"
 
-const RegisterParking = ({setActiveTab, parking }) => {
+const RegisterParking = ({setActiveTab, parking, navigation, selectedLocation }) => {
     const API_URL = process.env.EXPO_PUBLIC_API_URL;
     const dispatch = useDispatch();
     const [errorMessage, setErrorMessage] = useState('');
@@ -29,6 +29,8 @@ const RegisterParking = ({setActiveTab, parking }) => {
     const [comment, setComment] = useState('');
     const [parkingImages, setParkingImages] = useState([]);
     const [deleteImages, setDeleteImages] = useState([]);
+    const [latitude, setLatitude] = useState(parking?.latitude || null);
+    const [longitude, setLongitude] = useState(parking?.longitude || null);
 
     const screenWidth = Dimensions.get("window").width;
     const imageSize = (screenWidth / 2) - 20;
@@ -77,13 +79,32 @@ const RegisterParking = ({setActiveTab, parking }) => {
       }
     };
 
-    const SaveParking = async () => {
-        const coords = await geocode(location);//geocode("Cra 7 #32-16, Bogotá, Colombia");
-//        if (!coords) {
-//          alert("⚠️ No se encontró ubicación para esa dirección");
-//          return;
-//        }
+    const reverseGeocode = async (latitude, longitude) => {
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`,
+          {
+            headers: {
+              'User-Agent': 'truck-app/1.0 (mcada01@yahoo.com.mx)',
+              'Accept-Language': 'es',
+            },
+          }
+        );
 
+        const data = await response.json();
+
+        if (data?.display_name) {
+          return data.display_name;
+        } else {
+          return "";
+        }
+      } catch (err) {
+        console.error("Reverse geocode error:", err);
+        return "";
+      }
+    };
+
+    const SaveParking = async () => {
         let objData = {
           name,
           location,
@@ -91,13 +112,13 @@ const RegisterParking = ({setActiveTab, parking }) => {
           cost: Number(cost),
           terms: isChecked,
           amenitiesParkings,
-          latitude: coords?.latitude || null,
-          longitude: coords?.longitude || null,
+          latitude: latitude || null,
+          longitude: longitude || null,
           comment: comment || null,
         };
 
         if (parking) {
-            objData = {...objData, images: parkingImages.filter(img => img.isNew === true), deleteImages}
+            objData = {...objData, newImages: parkingImages.filter(img => img.isNew === true), deleteImages}
         } else {
             objData = {...objData, images: parkingImages}
         }
@@ -186,6 +207,7 @@ const RegisterParking = ({setActiveTab, parking }) => {
           dispatch(updateParkingReset());
           setTimeout(() => {
               setActiveTab("list");
+              navigation.setParams({ from: undefined, selectedLocation: undefined, editingParking: undefined });
           }, 100);
         }
     }, [dataUpdateParkingRequest]);
@@ -234,9 +256,25 @@ const RegisterParking = ({setActiveTab, parking }) => {
           );
           setTimeout(() => {
             setActiveTab("list");
+            navigation.setParams({ from: undefined, selectedLocation: undefined, editingParking: undefined });
           }, 100);
         }
     }, [dataCreateParkingRequest]);
+
+    useEffect(() => {
+      if (selectedLocation) {
+        setLatitude(selectedLocation.latitude);
+        setLongitude(selectedLocation.longitude);
+
+        (async () => {
+          const address = await reverseGeocode(
+            selectedLocation.latitude,
+            selectedLocation.longitude
+          );
+          setLocation(address);
+        })();
+      }
+    }, [selectedLocation]);
 
     const pickImage = async () => {
       if (parkingImages.length >= 20) {
@@ -266,8 +304,8 @@ const RegisterParking = ({setActiveTab, parking }) => {
       setParkingImages(prev => {
         const img = prev[index];
 
-        if (!img.isNew && img.id) {
-          setDeleteImages(d => [...d, img.id]);
+        if (!img.isNew && img.idParkingImages) {
+          setDeleteImages(d => [...d, img.idParkingImages]);
         }
 
         return prev.filter((_, i) => i !== index);
@@ -292,15 +330,15 @@ const RegisterParking = ({setActiveTab, parking }) => {
                         spellCheck={false}
                         placeholder="Name"
                         placeholderTextColor="white"/>
-                    <TextInput
-                        style={styles.field}
-                        onChangeText={setLocation}
-                        value={location}
-                        autoComplete="off"
-                        autoCorrect={false}
-                        spellCheck={false}
-                        placeholder="Location"
-                        placeholderTextColor="white"/>
+                    <TouchableOpacity onPress={() => navigation.navigate('MarkLocation', {editingParkingParam: parking})}>
+                      <TextInput
+                          style={styles.field}
+                          value={location}
+                          editable={false}
+                          placeholder="Select location on map"
+                          placeholderTextColor="white"
+                      />
+                    </TouchableOpacity>
                     <TextInput
                       style={styles.field}
                       value={availability}
