@@ -85,7 +85,7 @@ constructor(
       page,
       offset,
       order: { idParking: 'DESC' },
-      relations: ['amenitiesParkings', 'images'],
+      relations: ['amenitiesParkings', 'images', 'amenitiesParkings.amenity'],
       where: search
           ? {
               name: Raw(alias => `${alias} ILIKE '%${search}%' OR "parking"."location" ILIKE '%${search}%'`)

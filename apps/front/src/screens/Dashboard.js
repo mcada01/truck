@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, StyleSheet, Button } from 'react-native';
+import { View, Text, StyleSheet, Button, Image, Modal, TouchableOpacity } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, Callout } from 'react-native-maps';
 import { useAuth } from "../hooks/useAuth";
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../redux/slices/authSlice";
@@ -22,6 +22,8 @@ const Tab = createBottomTabNavigator();
 const ExploreScreen = ({ navigation }) => {
     const dispatch = useDispatch();
     const { dataGetParkingsRequest } = useSelector((state) => state.parkings);
+    const [selectedParking, setSelectedParking] = useState(null);
+    const [modalVisible, setModalVisible] = useState(false);
 
     useEffect(() => {
         dispatch(getParkingsRequest({
@@ -40,23 +42,54 @@ const ExploreScreen = ({ navigation }) => {
 
     return (
       <View style={styles.container}>
-        <MapView
-            style={styles.map}
-            initialRegion={initialRegion}
-        >
-            {Array.isArray(dataGetParkingsRequest?.items) &&
-              dataGetParkingsRequest?.items?.filter(parking => parking.latitude).map((parking) => (
-                <Marker
-                  key={parking.idParking}
-                  coordinate={{
-                    latitude: Number(parking.latitude),
-                    longitude: Number(parking.longitude),
-                  }}
-                  title={parking.name}
-                  description={`Cost: $${parking.cost}`}
+          <MapView style={styles.map} initialRegion={initialRegion} >
+              {Array.isArray(dataGetParkingsRequest?.items) &&
+                dataGetParkingsRequest.items
+                  .filter((p) => p.latitude)
+                  .map((parking) => (
+                    <Marker
+                      key={parking.idParking}
+                      coordinate={{
+                        latitude: Number(parking.latitude),
+                        longitude: Number(parking.longitude),
+                      }}
+                      onPress={() => setSelectedParking(parking)}
+                    >
+                      <Image
+                          source={require("../../assets/logo.png")}
+                          style={{ width: 40, height: 40, resizeMode: "contain" }}
+                        />
+                    </Marker>
+                  ))}
+          </MapView>
+
+          <Modal
+            visible={!!selectedParking}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setSelectedParking(null)}
+          >
+            <View style={styles.modalOverlay}>
+              <View style={styles.modalCard}>
+                <Text style={styles.modalTitle}>Parking: {selectedParking?.name}</Text>
+                <Text style={styles.modalText}>Cost: ${selectedParking?.cost}</Text>
+                <Text style={styles.modalText}>
+                  Availability: {selectedParking?.availability ?? "N/A"}
+                </Text>
+                <Text style={styles.modalText}>
+                  Amenities: {selectedParking?.amenitiesParkings
+                    ?.map(item => item.amenity?.name)
+                    .join(", ") || "N/A"}
+                </Text>
+
+                <Button
+                  title="Close"
+                  onPress={() => setSelectedParking(null)}
                 />
-              ))}
-        </MapView>
+              </View>
+            </View>
+          </Modal>
+
       </View>
     );
 }
@@ -201,6 +234,28 @@ const styles = StyleSheet.create({
     borderBottomColor: "#ddd",
   },
   map: { flex: 1 },
+  modalOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.4)",
+      justifyContent: "center",
+      alignItems: "center",
+  },
+  modalCard: {
+      width: 260,
+      padding: 20,
+      backgroundColor: "white",
+      borderRadius: 15,
+      elevation: 8,
+  },
+  modalTitle: {
+      fontSize: 18,
+      fontWeight: "bold",
+      marginBottom: 10,
+  },
+  modalText: {
+      fontSize: 14,
+      marginBottom: 5,
+  }
 });
 
 export default Dashboard;
