@@ -14,6 +14,7 @@ import ParkingList from './ParkingList';
 import RegisterParking from './RegisterParking';
 import RegisterVehicle from './RegisterVehicle';
 import DriverList from './DriverList';
+import HistoryList from './HistoryList';
 import { getParkingsRequest } from "../redux/slices/parkingSlice";
 import {hasPermission} from "../utils/functions"
 
@@ -94,11 +95,17 @@ const ExploreScreen = ({ navigation }) => {
     );
 }
 
-const HistoryScreen = () => (
-  <View style={styles.screen}>
-    <Text>💬 Historial</Text>
+const HistoryScreen = ({ navigation, route }) => {
+
+return (
+  <View style={{ flex: 1 }}>
+    <View style={styles.submenu}>
+      <Text style={{ flex: 1, padding: 10, textAlign: 'center', fontWeight: 600, color: '#000' }}>Parking List</Text>
+    </View>
+
+    <HistoryList navigation={navigation} />
   </View>
-);
+)};
 
 const ProfileScreen = ({ navigation }) => {
   const { user } = useAuth();
@@ -152,14 +159,10 @@ const ParkingScreen = ({ navigation, route }) => {
   }, [editingParkingParam]);
 
   useEffect(() => {
-    const unsubscribe = navigation.addListener("focus", () => {
-      const from = route.params?.from;
-
-      if (from !== "MarkLocation") {
-        setActiveTab("list");
-        setEditingParking(null);
-        navigation.setParams({ from: undefined, selectedLocation: undefined, editingParking: undefined });
-      }
+    const unsubscribe = navigation.addListener("blur", () => {
+      setActiveTab("list");
+      setEditingParking(null);
+      navigation.setParams({ selectedLocation: undefined, editingParking: undefined, from: undefined });
     });
 
     return unsubscribe;
