@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import * as Location from "expo-location"
-import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity, FlatList, Image, ScrollView, Dimensions } from "react-native"
+import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity, FlatList, Image, ScrollView, Dimensions, Linking } from "react-native"
 import Icon from 'react-native-vector-icons/FontAwesome'
 import { RadioButton, TextInput as PaperTextInput, Button } from "react-native-paper"
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
@@ -11,12 +11,14 @@ import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path } from 'react-native-svg'
 import { faCircleXmark, faWifi, faRestroom, faBed, faPaw } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
-import { createParkingRequest, createParkingReset, updateParkingRequest, updateParkingReset } from "../redux/slices/parkingSlice"
+import { createBookingRequest, createBookingReset } from "../redux/slices/bookingSlice"
 import { addAlert } from "../redux/slices/alertSlice"
 import HeaderWave from '../components/HeaderWave'
 import { getAmenitiesRequest } from "../redux/slices/amenitySlice"
+import { useAuth } from "../hooks/useAuth";
 
 const ParkingReservation = ({ navigation, route }) => {
+    const { user } = useAuth();
     const parking = route.params?.parking;
     const API_URL = process.env.EXPO_PUBLIC_API_URL;
     const dispatch = useDispatch();
@@ -26,15 +28,13 @@ const ParkingReservation = ({ navigation, route }) => {
     const [amenitiesParkings, setAmenitiesParkings] = useState([]);
     const [comment, setComment] = useState('');
     const [parkingImages, setParkingImages] = useState([]);
-
     const [openFrom, setOpenFrom] = useState(false);
     const [openTo, setOpenTo] = useState(false);
-
     const [dateFrom, setDateFrom] = useState(null);
     const [dateTo, setDateTo] = useState(null);
-
     const [hours, setHours] = useState(0);
     const [total, setTotal] = useState(0);
+    const [confirmReservation, setConfirmReservation] = useState(false);
 
     const screenWidth = Dimensions.get("window").width;
     const imageSize = (screenWidth / 2) - 20;
@@ -47,6 +47,7 @@ const ParkingReservation = ({ navigation, route }) => {
     };
 
     const { dataGetAmenitiesRequest } = useSelector((state) => state.amenities);
+    const { errorCreateBookingRequest, dataErrorCreateBookingRequest, dataCreateBookingRequest } = useSelector((state) => state.bookings);
 
     useEffect(() => {
         dispatch(getAmenitiesRequest({
@@ -101,9 +102,77 @@ const ParkingReservation = ({ navigation, route }) => {
       calculateValues();
     }, [dateFrom, dateTo]);
 
-    const handleSave = () => {
+    const handleMakeReservation = () => {
+        setErrorMessage("");
+
+        if (!dateFrom || !dateTo) {
+          setErrorMessage("Please select both dates.");
+          return;
+        }
+
+        if (dateTo <= dateFrom) {
+          setErrorMessage("End date must be greater than start date.");
+          return;
+        }
+
+        setConfirmReservation(true);
+    }
+
+    const handleMakePayment = async () => {
+        setErrorMessage("");
+
+        if (!dateFrom || !dateTo) {
+          setErrorMessage("Please select both dates.");
+          return;
+        }
+
+        if (dateTo <= dateFrom) {
+          setErrorMessage("End date must be greater than start date.");
+          return;
+        }
+
+        dispatch(createBookingRequest({
+          startDate: dateFrom.toISOString(),
+          endDate: dateTo.toISOString(),
+          totalHours: hours,
+          total: total,
+          idParking: parking.idParking,
+          idUser: user.idUser,
+          status: 'PENDING_PAYMENT',
+        }));
 
     }
+
+    useEffect(() => {
+        if (errorCreateBookingRequest) {
+          dispatch(
+            addAlert({
+              id: Date.now(),
+              type: "danger",
+              title: "❌ Booking failed",
+              message: dataErrorCreateBookingRequest,
+              timeout: 3000,
+            })
+          );
+          dispatch(createBookingReset());
+        }
+    }, [errorCreateBookingRequest]);
+
+    useEffect(() => {
+        if (dataCreateBookingRequest) {
+          dispatch(createBookingReset());
+          dispatch(
+              addAlert({
+                id: Date.now(),
+                type: "success",
+                title: "✅ Success",
+                message: "Booking done",
+                timeout: 3000,
+              })
+          );
+          setConfirmReservation(false);
+        }
+    }, [dataCreateBookingRequest]);
 
     return (
         <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>
@@ -182,15 +251,24 @@ const ParkingReservation = ({ navigation, route }) => {
                       </View>
                     </View>
 
-                    <Pressable
+                    {!confirmReservation && <Pressable
                       style={styles.buttonSave}
-                      onPress={handleSave}
+                      onPress={handleMakeReservation}
                     >
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                         <FontAwesomeIcon icon={faPlus} size={18} color="white" />
                         <Text style={styles.textButton}>Make reservation</Text>
                       </View>
-                    </Pressable>
+                    </Pressable>}
+
+                    {confirmReservation && <Pressable
+                      style={styles.buttonSave}
+                      onPress={handleMakePayment}
+                    >
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                        <Text style={styles.textButton}>Continue with payment</Text>
+                      </View>
+                    </Pressable>}
 
                 </View>
             </ScrollView>
@@ -200,6 +278,7 @@ const ParkingReservation = ({ navigation, route }) => {
               onConfirm={(date) => {
                 setOpenFrom(false);
                 setDateFrom(date);
+                setErrorMessage("");
               }}
               onCancel={() => setOpenFrom(false)}
             />
@@ -210,6 +289,7 @@ const ParkingReservation = ({ navigation, route }) => {
               onConfirm={(date) => {
                 setOpenTo(false);
                 setDateTo(date);
+                setErrorMessage("");
               }}
               onCancel={() => setOpenTo(false)}
             />

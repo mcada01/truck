@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty } from 'class-validator';
+import { BookingStatus } from '../../app/enums/status.enum';
 
 export class BookingDto {
     @ApiProperty()
@@ -21,4 +22,7 @@ export class BookingDto {
     @ApiProperty()
     @IsNotEmpty()
     idParking: number;
+    @ApiProperty()
+    @IsNotEmpty()
+    status: BookingStatus;
 }

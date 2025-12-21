@@ -6,3 +6,4 @@ export * from "./geoApi";
 export * from "./amenityApi";
 export * from "./parkingApi";
 export * from "./vehicleApi";
+export * from "./bookingApi";

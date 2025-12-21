@@ -10,6 +10,7 @@ import geoReducer from "./geoSlice";
 import amenitiesReducer from "./amenitySlice";
 import parkingsReducer from "./parkingSlice";
 import vehiclesReducer from "./vehicleSlice";
+import bookingsReducer from "./bookingSlice";
 
 const rootReducer = combineReducers({
 auth: authReducer,
@@ -23,6 +24,7 @@ geos: geoReducer,
 amenities: amenitiesReducer,
 parkings: parkingsReducer,
 vehicles: vehiclesReducer,
+bookings: bookingsReducer,
 });
 
 export default rootReducer;

@@ -161,7 +161,7 @@ const ExploreScreen = ({ navigation }) => {
                       <TouchableOpacity style={styles.btnSecondary} onPress={() => setSelectedParking(null)}>
                         <Text style={styles.btnTextSecondary}>Close</Text>
                       </TouchableOpacity>
-                      { hasRole(user, 'Driver') && <TouchableOpacity
+                      {selectedParking?.availability > 0 && hasRole(user, 'Driver') && <TouchableOpacity
                         style={[
                           styles.btnPrimary,
                           selectedParking?.availability <= 0 && styles.btnDisabled,
