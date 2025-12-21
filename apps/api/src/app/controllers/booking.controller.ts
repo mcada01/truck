@@ -152,20 +152,20 @@ constructor(
   @Post()
   public async create(@Response() res, @Body() bookingDto: BookingDto) {
     const booking = await this._service.create(bookingDto);
-    const parking = await this._serviceParking.findOne({
-      where: { idParking: bookingDto.idParking },
-    });
-    const objParking = {
-        ...parking,
-        availability: parking.availability - 1,
-    }
-    const options = { where: { idParking: bookingDto.idParking } };
-    await this._serviceParking.update(objParking, options);
-    const objMail = {
-        mailTo: 'mcada0183@gmail.com',
-        title: 'Reserva',
-        message: 'Reserva realizada'
-    }
+    //const parking = await this._serviceParking.findOne({
+    //  where: { idParking: bookingDto.idParking },
+    //});
+    //const objParking = {
+    //    ...parking,
+    //    availability: parking.availability - 1,
+    //}
+    //const options = { where: { idParking: bookingDto.idParking } };
+    //await this._serviceParking.update(objParking, options);
+    //const objMail = {
+    //    mailTo: 'mcada0183@gmail.com',
+    //    title: 'Reserva',
+    //    message: 'Reserva realizada'
+    //}
     //const response = await this._serviceUser.sendMailExample(objMail);
 
     return res.status(HttpStatus.OK).json(booking);
@@ -173,12 +173,12 @@ constructor(
 
   /**
    *
-   * @returns {Booking{}} Returns a canceled booking
+   * @returns {Booking{}} Returns a updated booking
    * @param param
    * @param res
    * @param body
    */
-  @ApiOperation({ summary: 'Cancel booking' })
+  @ApiOperation({ summary: 'Update booking' })
   @ApiResponse({
     status: HttpStatus.OK,
     description: 'The record has been successfully canceled.',
@@ -229,4 +229,28 @@ constructor(
       .status(HttpStatus.NOT_FOUND)
       .json({ message: "Booking doesn't exist" });
   }
+
+  /**
+   *
+   * @returns {Booking{}} Returns a confirmed booking
+   * @param param
+   * @param res
+   */
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'Booking without confirm.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Booking has been successfully confirmed.',
+    type: Booking,
+  })
+  @ApiOperation({ summary: 'Confirm booking' })
+  @Patch('/:id/confirm')
+  @RequirePermission(AppPermissions.UpdateBooking)
+  public async confirmBooking(@Param('id') id: number, @Response() res) {
+    const bookingConfirmed = this._service.confirmBooking(id);
+    return res.status(HttpStatus.OK).json(bookingConfirmed);
+  }
+
 }

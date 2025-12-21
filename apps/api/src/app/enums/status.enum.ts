@@ -1,0 +1,8 @@
+export enum BookingStatus {
+    PENDING_PAYMENT = 'PENDING_PAYMENT',
+    PAID = 'PAID',
+    RESERVED = 'RESERVED',
+    ACTIVE = 'ACTIVE',
+    COMPLETED = 'COMPLETED',
+    CANCELED = 'CANCELED',
+}

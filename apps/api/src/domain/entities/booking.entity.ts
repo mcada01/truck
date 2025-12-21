@@ -11,6 +11,7 @@ import {
 } from 'typeorm';
 import { User } from './user.entity';
 import { Parking } from './parking.entity';
+import { BookingStatus } from '../../app/enums/status.enum';
 
 @Entity({
 name: 'tbl_booking',
@@ -30,6 +31,8 @@ export class Booking extends BaseEntity {
     idUser: number;
     @Column({ name: 'idParking' })
     idParking: number;
+    @Column({ type: 'enum', enum: BookingStatus, nullable: false })
+    status: BookingStatus;
     @Column({ type: 'timestamptz', nullable: true, default: () => 'now()' })
     createdAt: Date;
     @UpdateDateColumn()
