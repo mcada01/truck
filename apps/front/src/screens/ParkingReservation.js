@@ -11,7 +11,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path } from 'react-native-svg'
 import { faCircleXmark, faWifi, faRestroom, faBed, faPaw } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
-import { createBookingRequest, createBookingReset } from "../redux/slices/bookingSlice"
+import { createBookingRequest, createBookingReset, startPaymentReset, startPaymentRequest } from "../redux/slices/bookingSlice"
 import { addAlert } from "../redux/slices/alertSlice"
 import HeaderWave from '../components/HeaderWave'
 import { getAmenitiesRequest } from "../redux/slices/amenitySlice"
@@ -24,7 +24,7 @@ const ParkingReservation = ({ navigation, route }) => {
     const dispatch = useDispatch();
     const [errorMessage, setErrorMessage] = useState('');
     const [name, setName] = useState("");
-    const [cost, setCost] = useState(null);
+    const [cost, setCost] = useState(0);
     const [amenitiesParkings, setAmenitiesParkings] = useState([]);
     const [comment, setComment] = useState('');
     const [parkingImages, setParkingImages] = useState([]);
@@ -35,6 +35,7 @@ const ParkingReservation = ({ navigation, route }) => {
     const [hours, setHours] = useState(0);
     const [total, setTotal] = useState(0);
     const [confirmReservation, setConfirmReservation] = useState(false);
+    const [isPaying, setIsPaying] = useState(false);
 
     const screenWidth = Dimensions.get("window").width;
     const imageSize = (screenWidth / 2) - 20;
@@ -47,7 +48,7 @@ const ParkingReservation = ({ navigation, route }) => {
     };
 
     const { dataGetAmenitiesRequest } = useSelector((state) => state.amenities);
-    const { errorCreateBookingRequest, dataErrorCreateBookingRequest, dataCreateBookingRequest } = useSelector((state) => state.bookings);
+    const { errorCreateBookingRequest, dataErrorCreateBookingRequest, dataCreateBookingRequest, dataStartPaymentRequest } = useSelector((state) => state.bookings);
 
     useEffect(() => {
         dispatch(getAmenitiesRequest({
@@ -61,8 +62,8 @@ const ParkingReservation = ({ navigation, route }) => {
         if (parking) {
             const selectedAmenities = parking?.amenitiesParkings?.map(item => {return item.idAmenity});
 
-            setName(parking?.name || '');
-            setCost(parking?.cost || null);
+            setName(parking?.name ?? '');
+            setCost(parking?.cost ?? 0);
             setAmenitiesParkings(selectedAmenities || []);
             setComment(parking?.comment || '');
 
@@ -82,7 +83,7 @@ const ParkingReservation = ({ navigation, route }) => {
     }, [parking])
 
     const calculateValues = () => {
-      if (!dateFrom || !dateTo) return;
+      if (!dateFrom || !dateTo || cost == null) return;
 
       const diffMs = dateTo.getTime() - dateFrom.getTime();
       if (diffMs <= 0) {
@@ -99,8 +100,10 @@ const ParkingReservation = ({ navigation, route }) => {
     };
 
     useEffect(() => {
-      calculateValues();
-    }, [dateFrom, dateTo]);
+      if (dateFrom && dateTo) {
+        calculateValues(dateFrom, dateTo, cost);
+      }
+    }, [dateFrom, dateTo, cost]);
 
     const handleMakeReservation = () => {
         setErrorMessage("");
@@ -118,61 +121,77 @@ const ParkingReservation = ({ navigation, route }) => {
         setConfirmReservation(true);
     }
 
-    const handleMakePayment = async () => {
+    const handleMakePayment = () => {
         setErrorMessage("");
+        if (isPaying) return;
+        setIsPaying(true);
 
         if (!dateFrom || !dateTo) {
-          setErrorMessage("Please select both dates.");
-          return;
+            setErrorMessage("Please select both dates.");
+            setIsPaying(false);
+            return;
         }
-
         if (dateTo <= dateFrom) {
-          setErrorMessage("End date must be greater than start date.");
-          return;
+            setErrorMessage("End date must be greater than start date.");
+            setIsPaying(false);
+            return;
         }
 
         dispatch(createBookingRequest({
-          startDate: dateFrom.toISOString(),
-          endDate: dateTo.toISOString(),
-          totalHours: hours,
-          total: total,
-          idParking: parking.idParking,
-          idUser: user.idUser,
-          status: 'PENDING_PAYMENT',
+            startDate: dateFrom.toISOString(),
+            endDate: dateTo.toISOString(),
+            totalHours: hours,
+            total: total,
+            idParking: parking.idParking,
+            idUser: user.idUser,
+            status: 'PENDING_PAYMENT',
         }));
-
-    }
+    };
 
     useEffect(() => {
         if (errorCreateBookingRequest) {
-          dispatch(
-            addAlert({
-              id: Date.now(),
-              type: "danger",
-              title: "❌ Booking failed",
-              message: dataErrorCreateBookingRequest,
-              timeout: 3000,
-            })
-          );
-          dispatch(createBookingReset());
+            dispatch(addAlert({
+                id: Date.now(),
+                type: "danger",
+                title: "❌ Booking failed",
+                message: dataErrorCreateBookingRequest,
+                timeout: 3000,
+            }));
+            dispatch(createBookingReset());
+            setIsPaying(false);
         }
     }, [errorCreateBookingRequest]);
 
     useEffect(() => {
         if (dataCreateBookingRequest) {
-          dispatch(createBookingReset());
-          dispatch(
-              addAlert({
-                id: Date.now(),
-                type: "success",
-                title: "✅ Success",
-                message: "Booking done",
-                timeout: 3000,
-              })
-          );
-          setConfirmReservation(false);
+            dispatch(startPaymentRequest({ bookingId: dataCreateBookingRequest.idBooking }));
+            dispatch(createBookingReset());
         }
     }, [dataCreateBookingRequest]);
+
+    useEffect(() => {
+        if (dataStartPaymentRequest?.url) {
+            useEffect(() => {
+              if (dataStartPaymentRequest?.url) {
+                Linking.openURL(dataStartPaymentRequest.url);
+              }
+            }, [dataStartPaymentRequest]);
+
+//            Linking.openURL(dataStartPaymentRequest.url);
+//            dispatch(startPaymentReset());
+//            setIsPaying(false);
+//
+//            dispatch(addAlert({
+//                id: Date.now(),
+//                type: "success",
+//                title: "✅ Booking initiated",
+//                message: "You can complete the payment in Stripe.",
+//                timeout: 3000,
+//            }));
+//
+//            setConfirmReservation(false);
+        }
+    }, [dataStartPaymentRequest]);
 
     return (
         <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>
@@ -279,6 +298,7 @@ const ParkingReservation = ({ navigation, route }) => {
                 setOpenFrom(false);
                 setDateFrom(date);
                 setErrorMessage("");
+                calculateValues(date, dateTo, cost);
               }}
               onCancel={() => setOpenFrom(false)}
             />
@@ -290,6 +310,7 @@ const ParkingReservation = ({ navigation, route }) => {
                 setOpenTo(false);
                 setDateTo(date);
                 setErrorMessage("");
+                calculateValues(dateFrom, date, cost);
               }}
               onCancel={() => setOpenTo(false)}
             />

@@ -25,4 +25,12 @@ export class BookingDto {
     @ApiProperty()
     @IsNotEmpty()
     status: BookingStatus;
+    @ApiProperty({
+    required: false,
+    })
+    expiresAt: Date;
+    @ApiProperty({
+    required: false,
+    })
+    stripeSessionId?: string;
 }

@@ -1,5 +1,5 @@
 import request from './request';
-import { Linking } from 'react-native';
+
 import {Booking} from '../types';
 
 export const getBookings = async ({page, offset, search}: { page: number; offset: number; search: string; }) => {
@@ -13,16 +13,17 @@ return response.data;
 };
 
 export const createBooking = async (bookingData: Booking) => {
-const bookingResponse = await request.post(`bookings`, bookingData);
-const bookingId = bookingResponse.data.idBooking;
+  const response = await request.post('bookings', bookingData);
+  return response.data;
+};
 
-const response = await request.post(`payments/create-checkout-session`, { bookingId, total: bookingData.total });
+export const startPayment = async (
+  payload: { bookingId: number }
+  ) => {
+  const response = await request.post(
+  'payments/create-checkout-session',
+  payload
+  );
 
-const { url } = response.data;
-
-if (url) {
-  await Linking.openURL(url);
-}
-
-return bookingResponse.data;
+  return response.data;
 };

@@ -5,4 +5,6 @@ export enum BookingStatus {
     ACTIVE = 'ACTIVE',
     COMPLETED = 'COMPLETED',
     CANCELED = 'CANCELED',
+    EXPIRED = 'EXPIRED',
+    FAILED = 'FAILED',
 }

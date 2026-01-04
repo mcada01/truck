@@ -27,6 +27,11 @@ requestingDeleteBookingRequest: boolean;
 successfulDeleteBookingRequest: boolean;
 dataDeleteBookingRequest: any,
 dataErrorDeleteBookingRequest: string | null;
+errorStartPaymentRequest: boolean;
+requestingStartPaymentRequest: boolean;
+successfulStartPaymentRequest: boolean;
+dataStartPaymentRequest: any,
+dataErrorStartPaymentRequest: string | null;
 }
 
 const initialState: BookingState = {
@@ -54,7 +59,12 @@ errorDeleteBookingRequest: false,
 requestingDeleteBookingRequest: false,
 successfulDeleteBookingRequest: false,
 dataDeleteBookingRequest: null,
-dataErrorDeleteBookingRequest: null
+dataErrorDeleteBookingRequest: null,
+errorStartPaymentRequest: false,
+requestingStartPaymentRequest: false,
+successfulStartPaymentRequest: false,
+dataStartPaymentRequest: null,
+dataErrorStartPaymentRequest: null,
 };
 
 export const bookingSlice = createSlice({
@@ -182,7 +192,31 @@ getBookingsRequest: (state, action: PayloadAction<PaginateOptions>) => {
       state.successfulDeleteBookingRequest = false;
       state.dataDeleteBookingRequest = null;
       state.dataErrorDeleteBookingRequest = null;
-    }
+    },
+    startPaymentRequest: (state, action: PayloadAction<{ bookingId: number }>) => {
+      state.requestingStartPaymentRequest = true;
+      state.errorStartPaymentRequest = false;
+      state.successfulStartPaymentRequest = false;
+      state.dataStartPaymentRequest = null;
+      state.dataErrorStartPaymentRequest = null;
+    },
+    startPaymentSuccess: (state, action: PayloadAction<any>) => {
+      state.dataStartPaymentRequest = action.payload;
+      state.requestingStartPaymentRequest = false;
+      state.successfulStartPaymentRequest = true;
+    },
+    startPaymentFailure: (state, action: PayloadAction<any>) => {
+      state.dataErrorStartPaymentRequest = action.payload;
+      state.errorStartPaymentRequest = true;
+      state.successfulStartPaymentRequest = false;
+    },
+    startPaymentReset: (state) => {
+      state.requestingStartPaymentRequest = false;
+      state.errorStartPaymentRequest = false;
+      state.successfulStartPaymentRequest = false;
+      state.dataStartPaymentRequest = null;
+      state.dataErrorStartPaymentRequest = null;
+    },
   }
 });
 
@@ -206,7 +240,11 @@ export const {
   deleteBookingRequest,
   deleteBookingSuccess,
   deleteBookingFailure,
-  deleteBookingReset
+  deleteBookingReset,
+  startPaymentRequest,
+  startPaymentSuccess,
+  startPaymentFailure,
+  startPaymentReset,
 } = bookingSlice.actions;
 export default bookingSlice.reducer;
 

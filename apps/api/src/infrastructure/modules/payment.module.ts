@@ -14,11 +14,12 @@ import { PermissionRoleService } from '../../domain/services/permission_role.ser
 import { PermissionRoleProvider } from '../providers/permission_role.provider';
 import { AuthModule } from './auth.module';
 import { ParkingModule } from './parking.module';
+import { ParkingService } from '../../domain/services/parking.service';
 
 @Module({
 imports: [DatabaseModule, AuthModule, ParkingModule],
 controllers: [PaymentController],
-providers: [PaymentService, BookingService, CollectionService, UserService, MailService, PermissionRoleService, ...PermissionRoleProvider, ...CollectionProvider, ...BookingProvider, ...PaymentProvider],
+providers: [PaymentService, BookingService, CollectionService, UserService, MailService, PermissionRoleService, ParkingService, ...PermissionRoleProvider, ...CollectionProvider, ...BookingProvider, ...PaymentProvider],
 exports: [...PaymentProvider],
 })
 export class PaymentModule implements NestModule {

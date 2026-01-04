@@ -140,8 +140,8 @@ constructor(
     description: 'Unauthorized',
   })
   @ApiResponse({
-    status: HttpStatus.INTERNAL_SERVER_ERROR,
-    description: 'Internal server error',
+    status: HttpStatus.CONFLICT,
+    description: 'No availability for selected date and time',
   })
   @ApiResponse({
     status: HttpStatus.FOUND,
@@ -151,22 +151,19 @@ constructor(
   @RequirePermission(AppPermissions.CreateBooking)
   @Post()
   public async create(@Response() res, @Body() bookingDto: BookingDto) {
-    const booking = await this._service.create(bookingDto);
-    //const parking = await this._serviceParking.findOne({
-    //  where: { idParking: bookingDto.idParking },
-    //});
-    //const objParking = {
-    //    ...parking,
-    //    availability: parking.availability - 1,
-    //}
-    //const options = { where: { idParking: bookingDto.idParking } };
-    //await this._serviceParking.update(objParking, options);
-    //const objMail = {
-    //    mailTo: 'mcada0183@gmail.com',
-    //    title: 'Reserva',
-    //    message: 'Reserva realizada'
-    //}
-    //const response = await this._serviceUser.sendMailExample(objMail);
+    const isAvailable = await this._service.checkAvailability(
+        bookingDto.idParking,
+        bookingDto.startDate,
+        bookingDto.endDate,
+    );
+
+    if (!isAvailable) {
+        return res
+          .status(HttpStatus.CONFLICT)
+          .json({ message: "The parking lot is not available at that time." });
+    }
+
+    const booking = await this._service.create({...bookingDto, expiresAt: (new Date(Date.now() + 15 * 60 * 1000))});
 
     return res.status(HttpStatus.OK).json(booking);
   }

@@ -1,4 +1,4 @@
-import {createBooking, deleteBooking, getBooking, getBookings, updateBooking} from '../api';
+import {createBooking, deleteBooking, getBooking, getBookings, updateBooking, startPayment} from '../api';
 import {setLoading} from '../slices/loader';
 import {PayloadAction} from '@reduxjs/toolkit';
 import {PaginateOptions, Booking} from '../types';
@@ -18,7 +18,10 @@ getBookingsSuccess,
 getBookingSuccess,
 updateBookingFailure,
 updateBookingRequest,
-updateBookingSuccess
+updateBookingSuccess,
+startPaymentFailure,
+startPaymentRequest,
+startPaymentSuccess,
 } from '../slices/bookingSlice';
 
 function* getBookingsSaga (action: PayloadAction<PaginateOptions>): Generator<any, void, any> {
@@ -83,10 +86,24 @@ function* deleteBookingSaga (action: PayloadAction<string>): Generator<any, void
   }
 }
 
+function* startPaymentSaga (action: PayloadAction<{ bookingId: number }>): Generator<any, void, any> {
+  try {
+    yield put(setLoading(true));
+    const bookings = yield call(startPayment, action.payload);
+    yield put(startPaymentSuccess(bookings));
+    yield put(setLoading(false));
+  } catch (error: any) {
+    let message = error.message;
+    yield put(startPaymentFailure(message));
+    yield put(setLoading(false));
+  }
+}
+
 export function* watchBooking () {
   yield takeLatest(getBookingsRequest.type, getBookingsSaga);
   yield takeLatest(getBookingRequest.type, getBookingSaga);
   yield takeLatest(deleteBookingRequest.type, deleteBookingSaga);
   yield takeLatest(updateBookingRequest.type, updateBookingsSaga);
   yield takeLatest(createBookingRequest.type, createBookingsSaga);
+  yield takeLatest(startPaymentRequest.type, startPaymentSaga);
 }
