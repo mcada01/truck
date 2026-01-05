@@ -4,14 +4,14 @@ Controller,
 HttpCode,
 Post,
 Headers,
+Res,
 Req,
-Response,
 UseGuards,
 } from '@nestjs/common';
+import { Request as ExpressRequest, Response as ExpressResponse } from 'express';
 import { JwtAuthGuard } from '../guards/jwt.guard';
 import { RequirePermission } from '../decorators/require-permission.decorator';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Request, Response as ExpressResponse } from 'express';
 import { PaymentService } from '../../domain/services/payment.service';
 import { AppPermissions } from '../enums/permission.enum';
 
@@ -25,38 +25,35 @@ constructor(
   @UseGuards(JwtAuthGuard)
   @RequirePermission(AppPermissions.CreateBooking)
   @Post('create-checkout-session')
-  public async createCheckoutSession(
-    @Response() res: ExpressResponse,
-    @Body() body: { bookingId: number; total: number },
+  async createCheckoutSession(
+    @Body() body: { bookingId: number },
+    @Req() req: ExpressRequest,
   ) {
-    const { bookingId, total } = body;
+    const user = (req as any).user as { idUser: number };
 
-    const session =
-      await this.paymentService.createCheckoutSession(
-        bookingId,
-        total,
-      );
-
-    return res.status(200).json({
-      url: session.url,
-    });
+    return this.paymentService.createCheckoutSession(
+      body.bookingId,
+      user.idUser,
+    );
   }
 
   @Post('webhook')
   @HttpCode(200)
-  public async webhook(
-    @Req() req: Request,
-    @Response() res: ExpressResponse,
-    @Headers('stripe-signature') signature: string,
+  async webhook(
+      @Req() req: ExpressRequest,
+      @Headers('stripe-signature') signature: string,
   ) {
-    try {
-      await this.paymentService.handleWebhook(req.body, signature);
+      console.log('🔥 ENTRÓ AL CONTROLLER');
+      console.log('Signature:', signature);
+      console.log('Body type:', Buffer.isBuffer(req.body));
 
-      return res.status(200).json({ received: true });
-    } catch (error) {
-      return res
-        .status(400)
-        .json({ message: `Webhook Error: ${error.message}` });
-    }
+      await this.paymentService.handleWebhook(req.body, signature);
+      return { received: true };
   }
+
+  @Post('verify-payment')
+  async verify(@Body() body, @Req() req) {
+      return this.paymentService.verifyPayment(body.sessionId, req.user.id);
+  }
+
 }

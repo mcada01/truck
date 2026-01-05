@@ -155,8 +155,8 @@ const ExploreScreen = ({ navigation }) => {
                 <View style={styles.modalCard}>
                     <Text style={styles.modalTitle}>Parking: {selectedParking?.name}</Text>
                     <Text style={styles.modalText}>Cost: ${selectedParking?.cost}</Text>
-                    <Text style={styles.modalText}> Availability: {selectedParking?.availability ?? "N/A"} </Text>
-                    <Text style={styles.modalText}> Amenities: {selectedParking?.amenitiesParkings ?.map(item => item.amenity?.name) .join(", ") || "N/A"} </Text>
+                    <Text style={styles.modalText}>Total slots: {selectedParking?.availability ?? "N/A"} </Text>
+                    <Text style={styles.modalText}>Amenities: {selectedParking?.amenitiesParkings ?.map(item => item.amenity?.name) .join(", ") || "N/A"} </Text>
                     <View style={{ flexDirection: "row", marginTop: 20, gap: 10, justifyContent: "space-between" }}>
                       <TouchableOpacity style={styles.btnSecondary} onPress={() => setSelectedParking(null)}>
                         <Text style={styles.btnTextSecondary}>Close</Text>

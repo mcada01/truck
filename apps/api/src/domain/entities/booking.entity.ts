@@ -33,6 +33,10 @@ export class Booking extends BaseEntity {
     idParking: number;
     @Column({ type: 'enum', enum: BookingStatus, nullable: false })
     status: BookingStatus;
+    @Column({ type: 'timestamptz', nullable: true, default: null })
+    expiresAt: Date;
+    @Column({ type: 'varchar', nullable: true, default: null })
+    stripeSessionId?: string;
     @Column({ type: 'timestamptz', nullable: true, default: () => 'now()' })
     createdAt: Date;
     @UpdateDateColumn()

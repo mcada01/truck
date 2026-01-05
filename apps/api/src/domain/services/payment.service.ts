@@ -1,6 +1,6 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, LessThan, MoreThan } from 'typeorm';
 import Stripe from 'stripe';
 import { Booking } from '../entities/booking.entity';
 import { Payment } from '../entities/payment.entity';
@@ -28,7 +28,33 @@ constructor(
     this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
   }
 
-  async createCheckoutSession(bookingId: number, total: number) {
+  async createCheckoutSession(bookingId: number, userId: number) {
+      const booking = await this.bookingRepo.findOne({
+        where: { idBooking: bookingId },
+        relations: ['parking'],
+      });
+
+      if (!booking) {
+        throw new NotFoundException('Booking not found');
+      }
+
+      if (booking.idUser !== userId) {
+        throw new ForbiddenException('This booking is not yours');
+      }
+
+      if (booking.status !== BookingStatus.PENDING_PAYMENT) {
+        throw new BadRequestException(
+          `Booking cannot be paid. Status: ${booking.status}`,
+        );
+      }
+
+      if (booking.stripeSessionId) {
+          throw new BadRequestException('Payment already initiated');
+      }
+
+      const hours = (booking.endDate.getTime() - booking.startDate.getTime()) / (1000 * 60 * 60);
+      const amount = Math.round(hours * booking.parking.cost * 100); // cents
+      console.log('STRIPE:', this.stripe)
       const session = await this.stripe.checkout.sessions.create({
         payment_method_types: ['card'],
         line_items: [
@@ -36,102 +62,149 @@ constructor(
             price_data: {
               currency: 'usd',
               product_data: { name: 'Parking Reservation' },
-              unit_amount: total * 100, // en cents
+              unit_amount: amount,
             },
             quantity: 1,
           },
         ],
         mode: 'payment',
-        success_url: `${process.env.FRONT_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${process.env.FRONT_URL}/cancel`,
-        client_reference_id: bookingId.toString(),
+        // success_url: 'truck://paymentSuccess?session_id={CHECKOUT_SESSION_ID}',
+        // cancel_url: 'truck://paymentCancel',
+        success_url: 'https://example.com/success',
+        cancel_url: 'https://example.com/cancel',
+        // success_url: 'truck://paymentSuccess',
+        // cancel_url: 'truck://paymentCancel',
+        metadata: {
+          bookingId: bookingId.toString(),
+        },
       });
+
+      booking.stripeSessionId = session.id;
+      await this.bookingRepo.save(booking);
 
       return session;
   }
 
   async handleWebhook(body: Buffer, signature: string) {
-    let event: Stripe.Event;
+      this.logger.warn('🔥 WEBHOOK HIT 🔥');
+      let event: Stripe.Event;
 
-    try {
-      event = this.stripe.webhooks.constructEvent(
-        body,
-        signature,
-        process.env.STRIPE_WEBHOOK_SECRET,
-      );
-    } catch (err) {
-      this.logger.error(`Webhook signature verification failed: ${err.message}`);
-      throw new Error(`Webhook Error: ${err.message}`);
-    }
+      try {
+        event = this.stripe.webhooks.constructEvent(
+          body,
+          signature,
+          process.env.STRIPE_WEBHOOK_SECRET,
+        );
+      } catch (err) {
+        this.logger.error(`Webhook signature verification failed: ${err.message}`);
+        throw new Error(`Webhook Error: ${err.message}`);
+      }
 
-    // Solo nos interesan los pagos exitosos
-    if (event.type === 'checkout.session.completed') {
+      console.log('STRIPE EVENT:', event.type);
+      console.log('DATA:', event.data.object);
+
+      if (!event.type.startsWith('checkout.session')) {
+        return { received: true };
+      }
+
       const session = event.data.object as Stripe.Checkout.Session;
-      const bookingId = Number(session.client_reference_id);
+      const bookingId = Number(session.metadata?.bookingId);
+
+      if (!bookingId) {
+        this.logger.warn(`Missing bookingId in session ${session.id}`);
+        return { received: true };
+      }
 
       const booking = await this.bookingRepo.findOneBy({ idBooking: bookingId });
-      if (!booking) return;
 
-      // 1️⃣ Payment
-      await this.paymentRepo.save(
-        this.paymentRepo.create({
-          idBooking: bookingId,
-          cus: session.customer as string,
-        }),
-      );
+      if (!booking) {
+        this.logger.warn(`Booking ${bookingId} not found`);
+        return { received: true };
+      }
 
-      // 2️⃣ Collection
-      await this.collectionRepo.save(
-        this.collectionRepo.create({
-          idBooking: booking.idBooking,
-          startDate: booking.startDate,
-          endDate: booking.endDate,
-          value: session.amount_total / 100,
-        }),
-      );
+      if (booking.stripeSessionId !== session.id) {
+        this.logger.warn(
+          `Session mismatch for booking ${bookingId}. Expected ${booking.stripeSessionId}, got ${session.id}`,
+        );
+        return { received: true };
+      }
 
-      // 3️⃣ Update booking status
+      switch (event.type) {
+        case 'checkout.session.completed': {
+          if (booking.status === BookingStatus.PAID) {
+            return { received: true };
+          }
+
+          await this.paymentRepo.save(
+            this.paymentRepo.create({
+              idBooking: bookingId,
+              cus: session.customer as string,
+            }),
+          );
+
+          await this.collectionRepo.save(
+            this.collectionRepo.create({
+              idBooking: booking.idBooking,
+              startDate: booking.startDate,
+              endDate: booking.endDate,
+              value: session.amount_total! / 100,
+            }),
+          );
+
+          booking.status = BookingStatus.PAID;
+          await this.bookingRepo.save(booking);
+
+          const parking = await this.parkingRepo.findOneBy({
+            idParking: booking.idParking,
+          });
+
+          await this._serviceUser.sendMailExample({
+            mailTo: 'mcada0183@gmail.com', // admin parking
+            title: `Booking ${bookingId} PAID`,
+            message: `<p>New paid booking for ${parking?.name}</p>`,
+          });
+
+          await this._serviceUser.sendMailExample({
+            mailTo: 'mcada0183@gmail.com', // driver
+            title: 'Reservation confirmed',
+            message: `<p>Your reservation at ${parking?.name} is confirmed</p>`,
+          });
+
+          this.logger.log(`✅ Booking ${bookingId} confirmed`);
+          break;
+        }
+
+        case 'checkout.session.expired': {
+          this.logger.log(`Booking expired!`);
+          booking.status = BookingStatus.EXPIRED;
+          booking.stripeSessionId = null;
+          await this.bookingRepo.save(booking);
+          break;
+        }
+      }
+
+      return { received: true };
+    }
+
+    async verifyPayment(sessionId: string, userId: number) {
+      const session = await this.stripe.checkout.sessions.retrieve(sessionId);
+
+      if (session.payment_status !== 'paid') {
+        throw new BadRequestException('Payment not completed');
+      }
+
+      const bookingId = Number(session.metadata.bookingId);
+
+      const booking = await this.bookingRepo.findOneBy({ idBooking: bookingId });
+
+      if (!booking || booking.idUser !== userId) {
+        throw new ForbiddenException();
+      }
+
       booking.status = BookingStatus.PAID;
       await this.bookingRepo.save(booking);
 
-      this.logger.log(`Booking ${bookingId} PAID and confirmed`);
-
-      const parking = await this.parkingRepo.findOneBy({ idParking: booking.idParking });
-
-      const objMail = {
-          mailTo: 'mcada0183@gmail.com', // admin parking
-          title: `Booking ${bookingId} PAID and confirmed`,
-          message: `
-            <p>🔔 <strong>New paid booking</strong> for parking <strong>${parking.name}</strong></p>
-
-            <p>
-              📍 Current availability:
-              <strong>${parking.availability}</strong> slots
-            </p>
-
-            <p>
-              Please click the button below to confirm it:
-            </p>
-
-            <p>
-              <a href="${process.env.APP_WEB}/bookings/${bookingId}"
-                 style="
-                   display:inline-block;
-                   background:#1976d2;
-                   color:#ffffff;
-                   padding:12px 20px;
-                   text-decoration:none;
-                   border-radius:6px;
-                   font-weight:bold;
-                 ">
-                Confirm booking
-              </a>
-            </p>
-          `,
-      };
-      const response = await this._serviceUser.sendMailExample(objMail);
+      return { success: true };
     }
 
-    return { received: true };
-  }
 }

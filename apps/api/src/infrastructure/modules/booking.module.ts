@@ -1,5 +1,5 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
-
+import { BookingCron } from '../../cronjobs/booking.cron';
 import { DatabaseModule } from '../database/database.module';
 import { LoggerMiddleware } from '../../app/middlewares/logger.middleware';
 import { BookingController } from '../../app/controllers/booking.controller';
@@ -18,7 +18,7 @@ import { PermissionRoleProvider } from '../providers/permission_role.provider';
 @Module({
 imports: [DatabaseModule, AuthModule, MailModule],
 controllers: [BookingController],
-providers: [BookingService, ParkingService, UserService, MailService, PermissionRoleService, ...PermissionRoleProvider, ...UserProvider, ...ParkingProvider, ...BookingProvider],
+providers: [BookingService, BookingCron, ParkingService, UserService, MailService, PermissionRoleService, ...PermissionRoleProvider, ...UserProvider, ...ParkingProvider, ...BookingProvider],
 exports: [...BookingProvider],
 })
 export class BookingModule implements NestModule {
