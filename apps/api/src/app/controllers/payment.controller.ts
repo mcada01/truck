@@ -51,4 +51,9 @@ constructor(
       return { received: true };
   }
 
+  @Post('verify-payment')
+  async verify(@Body() body, @Req() req) {
+      return this.paymentService.verifyPayment(body.sessionId, req.user.id);
+  }
+
 }

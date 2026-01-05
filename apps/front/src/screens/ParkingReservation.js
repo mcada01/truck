@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
+import { useFocusEffect } from '@react-navigation/native';
 import * as Location from "expo-location"
-import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity, FlatList, Image, ScrollView, Dimensions, Linking } from "react-native"
+import { View, TextInput, StyleSheet, Pressable, Text, TouchableOpacity, FlatList, Image, ScrollView, Dimensions, Linking, AppState } from "react-native"
 import Icon from 'react-native-vector-icons/FontAwesome'
 import { RadioButton, TextInput as PaperTextInput, Button } from "react-native-paper"
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
@@ -11,7 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Path } from 'react-native-svg'
 import { faCircleXmark, faWifi, faRestroom, faBed, faPaw } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome'
-import { createBookingRequest, createBookingReset, startPaymentReset, startPaymentRequest } from "../redux/slices/bookingSlice"
+import { createBookingRequest, createBookingReset, startPaymentReset, startPaymentRequest, getBookingRequest } from "../redux/slices/bookingSlice"
 import { addAlert } from "../redux/slices/alertSlice"
 import HeaderWave from '../components/HeaderWave'
 import { getAmenitiesRequest } from "../redux/slices/amenitySlice"
@@ -36,6 +37,7 @@ const ParkingReservation = ({ navigation, route }) => {
     const [total, setTotal] = useState(0);
     const [confirmReservation, setConfirmReservation] = useState(false);
     const [isPaying, setIsPaying] = useState(false);
+    const [currentBookingId, setCurrentBookingId] = useState(null);
 
     const screenWidth = Dimensions.get("window").width;
     const imageSize = (screenWidth / 2) - 20;
@@ -48,7 +50,7 @@ const ParkingReservation = ({ navigation, route }) => {
     };
 
     const { dataGetAmenitiesRequest } = useSelector((state) => state.amenities);
-    const { errorCreateBookingRequest, dataErrorCreateBookingRequest, dataCreateBookingRequest, dataStartPaymentRequest } = useSelector((state) => state.bookings);
+    const { errorCreateBookingRequest, dataErrorCreateBookingRequest, dataCreateBookingRequest, dataStartPaymentRequest, dataGetBookingRequest } = useSelector((state) => state.bookings);
 
     useEffect(() => {
         dispatch(getAmenitiesRequest({
@@ -137,46 +139,45 @@ const ParkingReservation = ({ navigation, route }) => {
             return;
         }
 
-        dispatch(createBookingRequest({
-            startDate: dateFrom.toISOString(),
-            endDate: dateTo.toISOString(),
-            totalHours: hours,
-            total: total,
-            idParking: parking.idParking,
-            idUser: user.idUser,
-            status: 'PENDING_PAYMENT',
-        }));
-    };
-
-    useEffect(() => {
-        if (errorCreateBookingRequest) {
-            dispatch(addAlert({
-                id: Date.now(),
-                type: "danger",
-                title: "❌ Booking failed",
-                message: dataErrorCreateBookingRequest,
-                timeout: 3000,
+        try {
+            dispatch(createBookingRequest({
+                    startDate: dateFrom.toISOString(),
+                    endDate: dateTo.toISOString(),
+                    totalHours: hours,
+                    total: total,
+                    idParking: parking.idParking,
+                    idUser: user.idUser,
+                    status: 'PENDING_PAYMENT',
             }));
-            dispatch(createBookingReset());
+        } catch (err) {
             setIsPaying(false);
         }
-    }, [errorCreateBookingRequest]);
+    };
+//
+//    useEffect(() => {
+//        if (errorCreateBookingRequest) {
+//            dispatch(addAlert({
+//                id: Date.now(),
+//                type: "danger",
+//                title: "❌ Booking failed",
+//                message: dataErrorCreateBookingRequest,
+//                timeout: 3000,
+//            }));
+//            dispatch(createBookingReset());
+//            setIsPaying(false);
+//        }
+//    }, [errorCreateBookingRequest]);
 
     useEffect(() => {
         if (dataCreateBookingRequest) {
+            setCurrentBookingId(dataCreateBookingRequest.idBooking);
             dispatch(startPaymentRequest({ bookingId: dataCreateBookingRequest.idBooking }));
-            dispatch(createBookingReset());
+//            dispatch(createBookingReset());
         }
     }, [dataCreateBookingRequest]);
 
-    useEffect(() => {
-        if (dataStartPaymentRequest?.url) {
-            useEffect(() => {
-              if (dataStartPaymentRequest?.url) {
-                Linking.openURL(dataStartPaymentRequest.url);
-              }
-            }, [dataStartPaymentRequest]);
-
+//    useEffect(() => {
+//        if (dataStartPaymentRequest?.url) {
 //            Linking.openURL(dataStartPaymentRequest.url);
 //            dispatch(startPaymentReset());
 //            setIsPaying(false);
@@ -190,8 +191,46 @@ const ParkingReservation = ({ navigation, route }) => {
 //            }));
 //
 //            setConfirmReservation(false);
-        }
+//        }
+//    }, [dataStartPaymentRequest]);
+    useEffect(() => {
+      if (dataStartPaymentRequest?.url) {
+        Linking.openURL(dataStartPaymentRequest.url);
+        setIsPaying(false);
+      }
     }, [dataStartPaymentRequest]);
+
+//    useFocusEffect(
+//      useCallback(() => {
+//        if (currentBookingId) {
+//          dispatch(getBookingRequest(currentBookingId));
+//        }
+//      }, [currentBookingId])
+//    );
+    useEffect(() => {
+      const sub = AppState.addEventListener('change', state => {
+        if (state === 'active' && currentBookingId) {
+          dispatch(getBookingRequest(currentBookingId));
+        }
+      });
+
+      return () => sub.remove();
+    }, [currentBookingId]);
+
+    useEffect(() => {
+      if (dataGetBookingRequest?.status === 'PAID') {
+        dispatch(
+          addAlert({
+            id: Date.now(),
+            type: 'success',
+            title: '✅ Success',
+            message: 'Reservation confirmed',
+            timeout: 3000,
+          })
+        );
+        navigation.navigate('Dashboard');
+      }
+    }, [dataGetBookingRequest]);
 
     return (
         <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>

@@ -1,22 +1,28 @@
-import { useEffect } from "react";
-import { useDispatch } from "react-redux";
-import { addAlert } from "../redux/slices/alertSlice";
-import { useNavigation } from "@react-navigation/native";
+import { View, Text, ActivityIndicator } from 'react-native';
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import { useRoute, useNavigation } from '@react-navigation/native';
+import { getBookingRequest } from "../redux/slices/bookingSlice"
 
-export default function PaymentSuccess() {
-    const dispatch = useDispatch();
-    const navigation = useNavigation();
+const PaymentSuccess = () => {
+  const route = useRoute();
+  const navigation = useNavigation();
+  const dispatch = useDispatch();
 
-    useEffect(() => {
-        dispatch(addAlert({
-            id: Date.now(),
-            type: "success",
-            title: "✅ Booking done",
-            message: "Payment confirmed!",
-            timeout: 3000,
-        }));
-        navigation.navigate("Dashboard");
-    }, []);
+  const bookingId = route.params?.bookingId;
 
-    return null;
-}
+  useEffect(() => {
+    if (bookingId) {
+      dispatch(getBookingRequest(bookingId));
+    }
+  }, [bookingId]);
+
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <ActivityIndicator size="large" />
+      <Text>Confirming payment...</Text>
+    </View>
+  );
+};
+
+export default PaymentSuccess;

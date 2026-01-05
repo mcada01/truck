@@ -54,7 +54,7 @@ constructor(
 
       const hours = (booking.endDate.getTime() - booking.startDate.getTime()) / (1000 * 60 * 60);
       const amount = Math.round(hours * booking.parking.cost * 100); // cents
-
+      console.log('STRIPE:', this.stripe)
       const session = await this.stripe.checkout.sessions.create({
         payment_method_types: ['card'],
         line_items: [
@@ -68,8 +68,12 @@ constructor(
           },
         ],
         mode: 'payment',
-        success_url: `${process.env.FRONT_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${process.env.FRONT_URL}/dashboard`,
+        // success_url: 'truck://paymentSuccess?session_id={CHECKOUT_SESSION_ID}',
+        // cancel_url: 'truck://paymentCancel',
+        success_url: 'https://example.com/success',
+        cancel_url: 'https://example.com/cancel',
+        // success_url: 'truck://paymentSuccess',
+        // cancel_url: 'truck://paymentCancel',
         metadata: {
           bookingId: bookingId.toString(),
         },
@@ -171,6 +175,7 @@ constructor(
         }
 
         case 'checkout.session.expired': {
+          this.logger.log(`Booking expired!`);
           booking.status = BookingStatus.EXPIRED;
           booking.stripeSessionId = null;
           await this.bookingRepo.save(booking);
@@ -179,6 +184,27 @@ constructor(
       }
 
       return { received: true };
+    }
+
+    async verifyPayment(sessionId: string, userId: number) {
+      const session = await this.stripe.checkout.sessions.retrieve(sessionId);
+
+      if (session.payment_status !== 'paid') {
+        throw new BadRequestException('Payment not completed');
+      }
+
+      const bookingId = Number(session.metadata.bookingId);
+
+      const booking = await this.bookingRepo.findOneBy({ idBooking: bookingId });
+
+      if (!booking || booking.idUser !== userId) {
+        throw new ForbiddenException();
+      }
+
+      booking.status = BookingStatus.PAID;
+      await this.bookingRepo.save(booking);
+
+      return { success: true };
     }
 
 }

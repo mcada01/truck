@@ -16,7 +16,7 @@ import PaymentCancel from '../screens/PaymentCancel';
 const Stack = createNativeStackNavigator();
 
 const linking = {
-  prefixes: ['exp://', 'myapp://'],
+  prefixes: ['truck://', 'exp://'],
   config: {
     screens: {
       Login: 'login',
@@ -46,8 +46,8 @@ const Router = () => {
         <Stack.Screen name="RegisterVehicle" component={RegisterVehicle} />
         <Stack.Screen name="MarkLocation" component={MarkLocation} />
         <Stack.Screen name="ParkingReservation" component={ParkingReservation} />
-        <Stack.Screen name="PaymentSuccess" component={PaymentSuccess} options={{ headerShown: false }}/>
-        <Stack.Screen name="PaymentCancel" component={PaymentCancel} options={{ headerShown: false }}/>
+        <Stack.Screen name="PaymentSuccess" component={PaymentSuccess} options={{ headerShown: false }} />
+        <Stack.Screen name="PaymentCancel" component={PaymentCancel} options={{ headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
