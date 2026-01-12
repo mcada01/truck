@@ -31,6 +31,7 @@ const RegisterParking = ({setActiveTab, parking, navigation, selectedLocation })
     const [deleteImages, setDeleteImages] = useState([]);
     const [latitude, setLatitude] = useState(parking?.latitude || null);
     const [longitude, setLongitude] = useState(parking?.longitude || null);
+    const [isPublished, setIsPublished] = useState(true);
 
     const screenWidth = Dimensions.get("window").width;
     const imageSize = (screenWidth / 2) - 20;
@@ -115,6 +116,7 @@ const RegisterParking = ({setActiveTab, parking, navigation, selectedLocation })
           latitude: latitude || null,
           longitude: longitude || null,
           comment: comment || null,
+          published: isPublished,
         };
 
         if (parking) {
@@ -167,16 +169,18 @@ const RegisterParking = ({setActiveTab, parking, navigation, selectedLocation })
 
     useEffect(() => {
         if (parking) {
+        console.log(parking)
             const selectedAmenities = parking?.amenitiesParkings?.map(item => {return item.idAmenity});
 
-            setName(parking?.name || '');
-            setLocation(parking?.location || '');
-            setAvailability(parking?.availability || null);
-            setCost(parking?.cost || null);
-            setAmenitiesParkings(selectedAmenities || []);
-            setTerms(parking?.terms || false);
-            setIsChecked(parking?.terms || false);
-            setComment(parking?.comment || '');
+            setName(parking?.name ?? '');
+            setLocation(parking?.location ?? '');
+            setAvailability(parking?.availability ?? null);
+            setCost(parking?.cost ?? null);
+            setAmenitiesParkings(selectedAmenities ?? []);
+            setTerms(parking?.terms ?? false);
+            setIsChecked(parking?.terms ?? false);
+            setComment(parking?.comment ?? '');
+            setIsPublished(parking?.published ?? true);
 
             if (parking.images && parking.images.length > 0) {
                 const loaded = parking.images.map(img => ({
@@ -411,6 +415,12 @@ const RegisterParking = ({setActiveTab, parking, navigation, selectedLocation })
                         spellCheck={false}
                         placeholder="Comment"
                         placeholderTextColor="white"/>
+                    <TouchableOpacity onPress={() => setIsPublished(!isPublished)} style={styles.check}>
+                        <View style={{ flexDirection: "row", alignItems: "center" }}>
+                            <Icon name={isPublished ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />
+                            <Text style={{ marginLeft: 20 }}>Publish Parking Lot</Text>
+                        </View>
+                    </TouchableOpacity>
                     <TouchableOpacity onPress={() => setIsChecked(!isChecked)} style={styles.check}>
                         <View style={{ flexDirection: "row", alignItems: "center" }}>
                             <Icon name={isChecked ? 'check-square' : 'square-o'} size={24} color="#007bffa3" />

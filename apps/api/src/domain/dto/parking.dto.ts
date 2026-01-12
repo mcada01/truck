@@ -42,4 +42,8 @@ export class ParkingDto {
     required: false,
     })
     deleteImages: number[];
+    @ApiProperty({
+    required: false,
+    })
+    published: boolean;
 }

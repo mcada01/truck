@@ -12,6 +12,7 @@ Response,
 UseGuards,
 UploadedFiles,
 UseInterceptors,
+Request,
 } from '@nestjs/common';
 import { ParkingService } from '../../domain/services/parking.service';
 import { AmenityParkingService } from '../../domain/services/amenity_parking.service';
@@ -183,7 +184,7 @@ constructor(
         })
       }))
   @Post()
-  public async create(@Response() res, @Body() parkingDto: ParkingDto, @UploadedFiles() images: Express.Multer.File[]) {
+  public async create(@Response() res, @Body() parkingDto: ParkingDto, @UploadedFiles() images: Express.Multer.File[], @Request() req) {
     parkingDto.amenitiesParkings = parkingDto.amenitiesParkings
         ? JSON.parse(parkingDto.amenitiesParkings)
         : [];
@@ -196,7 +197,7 @@ constructor(
         .status(HttpStatus.FOUND)
         .json({ message: 'Parking already exists' });
     }
-    const parking = await this._service.create(parkingDto);
+    const parking = await this._service.create({...parkingDto, idUser: req.user.idUser});
     const parkingCreated = await this._service.findOne({
       where: { idParking: parking.idParking },
     });
