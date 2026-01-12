@@ -53,12 +53,18 @@ constructor(
       }
 
       const user = await this._serviceUser.findOne({
-        where: { userId }
+        where: { idUser: booking.idUser }
       });
 
       const hours = (booking.endDate.getTime() - booking.startDate.getTime()) / (1000 * 60 * 60);
-      const amount = Math.round(hours * booking.parking.cost * 100); // cents
-      console.log('STRIPE:', this.stripe)
+      const rounded = Math.ceil(hours);
+      const amount = rounded * Number(booking.parking.cost) * 100; // 👈 cents
+
+      // const amount = Math.round(hours * booking.parking.cost * 100); // cents
+      console.log('hours:', hours);
+      console.log('rounded:', rounded);
+      console.log('cost:', booking.parking.cost);
+      console.log('amount:', amount);
       const session = await this.stripe.checkout.sessions.create({
         payment_method_types: ['card'],
         line_items: [
