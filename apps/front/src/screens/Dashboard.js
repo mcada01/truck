@@ -189,7 +189,7 @@ const HistoryScreen = ({ navigation, route }) => {
 return (
   <View style={{ flex: 1 }}>
     <View style={styles.submenu}>
-      <Text style={{ flex: 1, padding: 10, textAlign: 'center', fontWeight: 600, color: '#000' }}>Parking List</Text>
+      <Text style={{ flex: 1, padding: 10, textAlign: 'center', fontWeight: 600, color: '#000', fontSize: 20 }}>Booking Historial</Text>
     </View>
 
     <HistoryList navigation={navigation} />

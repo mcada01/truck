@@ -10,7 +10,7 @@ import { addAlert } from "../redux/slices/alertSlice"
 const RegisterVehicle = ({ route, navigation }) => {
   const dispatch = useDispatch();
   const { driver } = route.params || null;
-  const [showVehicle, setShowVehicle] = useState(false);
+  const [showVehicle, setShowVehicle] = useState(true);
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [year, setYear] = useState(null);
