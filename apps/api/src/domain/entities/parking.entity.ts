@@ -1,6 +1,7 @@
-import { BaseEntity, Column, DeleteDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn, ManyToMany, JoinTable, OneToMany } from 'typeorm';
+import { BaseEntity, Column, DeleteDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn, ManyToMany, JoinTable, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
 import { AmenityParking } from './amenity_parking.entity';
 import { ParkingImages } from './parking_images.entity';
+import { User } from './user.entity';
 
 @Entity({
 name: 'tbl_parking',
@@ -26,14 +27,22 @@ latitude: number;
 longitude: number;
 @Column({ type: 'varchar', nullable: true })
 comment: string;
+@Column({ type: 'boolean', nullable: true, default: true })
+published: boolean;
 @Column({ type: 'timestamptz', nullable: true, default: () => 'now()' })
 createdAt: Date;
 @UpdateDateColumn()
 updatedAt: Date;
 @DeleteDateColumn()
 deletedAt?: Date;
+@Column({ name: 'idUser', nullable: true, default: null })
+idUser: number;
 
 @OneToMany(() => ParkingImages, (img) => img.parking, { cascade: true })
 images: ParkingImages[];
+
+@ManyToOne(() => User)
+@JoinColumn({ name: 'idUser' })
+user: User;
 
 }

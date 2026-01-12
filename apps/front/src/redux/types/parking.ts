@@ -12,6 +12,7 @@ longitude: number;
 comment: string;
 newImages: any;
 deleteImages: any;
+published: boolean;
 }
 
 

@@ -52,6 +52,10 @@ constructor(
           throw new BadRequestException('Payment already initiated');
       }
 
+      const user = await this._serviceUser.findOne({
+        where: { userId }
+      });
+
       const hours = (booking.endDate.getTime() - booking.startDate.getTime()) / (1000 * 60 * 60);
       const amount = Math.round(hours * booking.parking.cost * 100); // cents
       console.log('STRIPE:', this.stripe)
@@ -76,6 +80,8 @@ constructor(
         // cancel_url: 'truck://paymentCancel',
         metadata: {
           bookingId: bookingId.toString(),
+          userId: user.idUser,
+          email: user.email_address
         },
       });
 
@@ -154,18 +160,19 @@ constructor(
           booking.status = BookingStatus.PAID;
           await this.bookingRepo.save(booking);
 
-          const parking = await this.parkingRepo.findOneBy({
-            idParking: booking.idParking,
+          const parking = await this.parkingRepo.findOne({
+            where: {idParking: booking.idParking},
+            relations: ['user'],
           });
 
           await this._serviceUser.sendMailExample({
-            mailTo: 'mcada0183@gmail.com', // admin parking
+            mailTo: parking?.user?.email_address ?? 'mcada0183@gmail.com', // admin parking
             title: `Booking ${bookingId} PAID`,
             message: `<p>New paid booking for ${parking?.name}</p>`,
           });
 
           await this._serviceUser.sendMailExample({
-            mailTo: 'mcada0183@gmail.com', // driver
+            mailTo: session.metadata?.email ?? 'mcada0183@gmail.com', // driver
             title: 'Reservation confirmed',
             message: `<p>Your reservation at ${parking?.name} is confirmed</p>`,
           });
