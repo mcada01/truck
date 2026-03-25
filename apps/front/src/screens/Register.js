@@ -318,7 +318,6 @@ const Register = ({navigation}) => {
                         placeholder="Confirm Password"
                         secureTextEntry
                         value={password3}
-                        onChangeText={setPassword3}
                         onChangeText={(text) => {
                             setPassword3(text);
                             setErrorMessage(getPasswordError(password2, text));
