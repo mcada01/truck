@@ -16,7 +16,7 @@ function HeaderWave({ title, handleOnClick, buttonText, buttonCloseIcon, waveCol
 
   return (
     <View style={styles.curveContainer}>
-      <Svg height="100" width="100%" viewBox="0 0 1440 320" style={styles.curve}>
+      <Svg pointerEvents="none" height="100" width="100%" viewBox="0 0 1440 320" style={styles.curve}>
           <Path
               fill={waveColor}
               d="M0,256L60,266.7C120,277,240,299,360,272C480,245,600,171,720,149.3C840,128,960,160,1080,192C1200,224,1320,256,1380,272L1440,288L1440,0L1380,0C1320,0,1200,0,1080,0C960,0,840,0,720,0C600,0,480,0,360,0C240,0,120,0,60,0L0,0Z"
