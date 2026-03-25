@@ -265,7 +265,7 @@ const ParkingScreen = ({ navigation, route }) => {
           onPress={() => {setActiveTab("list");navigation.setParams({ from: undefined, selectedLocation: undefined, editingParking: undefined });}}
           color={activeTab === "list" ? "#007bff" : "gray"}
         />
-        {hasPermission(user, 'create-parking') && <Button
+        {hasRole(user, 'Admin parking') && <Button
           title="New parking"
           onPress={() => {setEditingParking(null);setActiveTab("create");navigation.setParams({ from: undefined, selectedLocation: undefined, editingParking: undefined });}}
           color={activeTab === "create" ? "#007bff" : "gray"}

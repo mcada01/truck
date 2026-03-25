@@ -43,7 +43,7 @@ const MarkLocation = ({ navigation, route }) => {
       </MapView>
 
       <View style={styles.footer}>
-        <Button title="Save Location" onPress={saveLocation} />
+        <Button title="Save Location" onPress={saveLocation} style={styles.save}/>
       </View>
     </View>
   );
@@ -55,7 +55,12 @@ const styles = StyleSheet.create({
     bottom: 20,
     width: "100%",
     paddingHorizontal: 20,
-  }
+  },
+  save: {
+    color: "white",
+    backgroundColor: "#007bffa3",
+    borderRadius: 5,
+  },
 });
 
 export default MarkLocation;

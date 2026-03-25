@@ -8,7 +8,7 @@ import { faTrash } from '@fortawesome/free-solid-svg-icons';
 import { faPenToSquare } from '@fortawesome/free-solid-svg-icons';
 import { getParkingsRequest, deleteParkingRequest, deleteParkingReset } from "../redux/slices/parkingSlice";
 import { addAlert } from "../redux/slices/alertSlice"
-import {hasPermission} from "../utils/functions"
+import { hasPermission, hasRole } from "../utils/functions"
 
 const ParkingList = ({ navigation, setActiveTab, setEditingParking }) => {
     const { user } = useAuth();
@@ -111,7 +111,7 @@ const ParkingList = ({ navigation, setActiveTab, setEditingParking }) => {
             <Text style={[styles.cell, styles.title]}>ACTIONS</Text>
         </View>
         <FlatList
-          data={dataGetParkingsRequest?.items}
+          data={hasRole(user, 'Admin parking') ? dataGetParkingsRequest?.items?.filter(parking => parking.idUser === user.idUser) : []}
           keyExtractor={(item) => item.idParking.toString()}
           renderItem={({ item }) => (
             <View style={styles.row}>

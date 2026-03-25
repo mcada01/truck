@@ -14,7 +14,7 @@ import { getRolesRequest } from '../redux/slices/roleSlice'
 import { addAlert } from "../redux/slices/alertSlice"
 import HeaderWave from '../components/HeaderWave'
 import ModalTerms from '../components/ModalTerms'
-import hasPermission from "../utils/functions"
+import { hasPermission, validateEmail } from "../utils/functions"
 
 const Register = ({navigation}) => {
     const [errorMessage, setErrorMessage] = useState('');
@@ -107,6 +107,31 @@ const Register = ({navigation}) => {
                dateObj.getFullYear() === Number(year);
     };
 
+    const validatePassword = (password) => {
+      const regex = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+      return regex.test(password);
+    };
+
+    const getPasswordError = (pass, confirm) => {
+      if (!pass?.trim()) {
+        return '⚠️ Password is required';
+      }
+
+      if (!confirm?.trim()) {
+        return '⚠️ Confirm password is required';
+      }
+
+      if (!validatePassword(pass)) {
+        return '⚠️ Password must be at least 8 characters long and include at least one letter and one number';
+      }
+
+      if (pass !== confirm) {
+        return '⚠️ Passwords do not match';
+      }
+
+      return '';
+    };
+
     const handleSave = () => {
         setErrorMessage('');
         if (!first_name?.trim()) {
@@ -129,23 +154,10 @@ const Register = ({navigation}) => {
             return;
         }
 
-        if (!password2?.trim()) {
-            setErrorMessage('⚠️ Password is required');
-            return;
-        }
+        const error = getPasswordError(password2, password3);
 
-        if (!password3?.trim()) {
-            setErrorMessage('⚠️ Confirm password is required');
-            return;
-        }
-
-        if (!validatePassword(password2)) {
-            setErrorMessage("⚠️ Password must be at least 8 characters long and include at least one letter and one number");
-            return;
-        }
-
-        if (password2 !== password3) {
-            setErrorMessage("⚠️ Passwords do not match");
+        if (error) {
+            setErrorMessage(error);
             return;
         }
 
@@ -197,18 +209,12 @@ const Register = ({navigation}) => {
         }
     };
 
-    const validatePassword = (password) => {
-      const regex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/;
-      return regex.test(password);
-    };
-
-
     return (
     <>
         <ModalTerms setShowTermsModal={setShowTermsModal} showTermsModal={showTermsModal} />
 
         <LinearGradient colors={['#f8f9fa', '#c2e0f0', '#c2e0f0']} style={styles.container}>
-            <HeaderWave title="Register form" handleOnClick={() => navigation.replace('Login')} buttonCloseIcon waveColor="#0064ff"/>
+            <HeaderWave title="Register form" handleOnClick={() => {navigation.replace('Login')}} buttonCloseIcon waveColor="#0064ff"/>
             <ScrollView
                   contentContainerStyle={styles.scrollContainer}
                   showsVerticalScrollIndicator={false}
@@ -300,12 +306,7 @@ const Register = ({navigation}) => {
                         value={password2}
                         onChangeText={(text) => {
                             setPassword2(text);
-
-                            if (!validatePassword(text)) {
-                              setErrorMessage("⚠️ Password must be at least 8 characters long and include at least one letter and one number");
-                            } else {
-                              setErrorMessage("");
-                            }
+                            setErrorMessage(getPasswordError(text, password3));
                         }}
                         autoComplete="off"
                         autoCorrect={false}
@@ -317,14 +318,9 @@ const Register = ({navigation}) => {
                         placeholder="Confirm Password"
                         secureTextEntry
                         value={password3}
-                        onChangeText={setPassword3}
                         onChangeText={(text) => {
                             setPassword3(text);
-                            if (text !== password2) {
-                              setErrorMessage("⚠️ Passwords do not match");
-                            } else {
-                              setErrorMessage("");
-                            }
+                            setErrorMessage(getPasswordError(password2, text));
                         }}
                         autoComplete="off"
                         autoCorrect={false}
