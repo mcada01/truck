@@ -236,7 +236,6 @@ export class AuthService {
     ID: number,
     changePassword: ChangeOldPasswordDto,
   ): Promise<User> {
-    console.log(changePassword);
     const checkUser = await this.userRepository.findOne<User>({
       where: { idUser: ID },
     });
