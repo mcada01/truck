@@ -43,9 +43,6 @@ constructor(
       @Req() req: ExpressRequest,
       @Headers('stripe-signature') signature: string,
   ) {
-      console.log('🔥 ENTRÓ AL CONTROLLER');
-      console.log('Signature:', signature);
-      console.log('Body type:', Buffer.isBuffer(req.body));
 
       await this.paymentService.handleWebhook(req.body, signature);
       return { received: true };
