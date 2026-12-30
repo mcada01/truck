@@ -136,7 +136,7 @@ export class UserController {
     try {
       const user = await this._service.createUser(createUserDto);
       return res.status(HttpStatus.OK).json(user);
-    } catch (error) {return res.status(HttpStatus.CONFLICT).json({ message: error.message });}
+    } catch (error) {return res.status(error.status || HttpStatus.CONFLICT).json({ message: error.message });}
   }
 
   /* @Post('/sendMail')
@@ -195,7 +195,7 @@ export class UserController {
       const user = await this._service.updateUser(param, body);
 
       if (user) return res.status(HttpStatus.OK).json(user);
-    } catch (error) {return res.status(HttpStatus.CONFLICT).json({ message: error.message });}
+    } catch (error) {return res.status(error.status || HttpStatus.CONFLICT).json({ message: error.message });}
   }
 
   @ApiOperation({ summary: 'Delete user' })
