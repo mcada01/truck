@@ -45,6 +45,12 @@ yarn install
 yarn start
 ```
 
+The API creates the tables on first start. Then load the initial data by running these scripts from `apps/api/src/migrations/scripts`, in this order:
+
+1. `01.Initial_post.sql` (roles and permissions)
+2. `02. Amenities.sql`
+3. `03. Role permissions.sql` (lets drivers and parking admins sign in)
+
 Mobile app:
 
 ```bash
