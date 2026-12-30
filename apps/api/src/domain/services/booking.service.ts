@@ -80,11 +80,16 @@ constructor(
       where: { idBooking },
     });
 
-    await this._serviceUser.sendMailExample({
-      mailTo: 'mcada0183@gmail.com', // driver
-      title: 'Confirmed reservation',
-      message: '🔔 Your reservation has been confirmed!',
-    });
+    // A mail failure must not undo or hide the confirmation
+    try {
+      await this._serviceUser.sendMailExample({
+        mailTo: 'mcada0183@gmail.com', // driver
+        title: 'Confirmed reservation',
+        message: '🔔 Your reservation has been confirmed!',
+      });
+    } catch (error) {
+      console.error('Confirmation email not sent:', error.message);
+    }
 
     return booking;
   }
