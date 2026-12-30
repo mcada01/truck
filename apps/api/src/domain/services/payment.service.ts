@@ -113,7 +113,6 @@ constructor(
       }
 
       console.log('STRIPE EVENT:', event.type);
-      console.log('DATA:', event.data.object);
 
       if (!event.type.startsWith('checkout.session')) {
         return { received: true };
