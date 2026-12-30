@@ -3,6 +3,22 @@
 Mobile app to find nearby parking and book a spot. Built as a freelance project.
 Status: in development.
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/truck-mapa.png" alt="Map with a parking lot selected" width="220">
+  <img src="docs/screenshots/truck-reserva.png" alt="Parking reservation" width="220">
+  <img src="docs/screenshots/truck-pago.png" alt="Stripe Checkout in test mode" width="220">
+</p>
+<p>
+  <img src="docs/screenshots/truck-login.png" alt="Sign in" width="180">
+  <img src="docs/screenshots/truck-registro.png" alt="Sign up" width="180">
+  <img src="docs/screenshots/truck-parqueaderos.png" alt="Parking management" width="180">
+  <img src="docs/screenshots/truck-perfil.png" alt="Profile and vehicle" width="180">
+</p>
+
+Screenshots use test data.
+
 ## Tech stack
 
 - **Mobile:** React Native 0.81 (Expo 54), Redux Toolkit, Redux-Saga, React Native Maps
