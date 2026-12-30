@@ -72,7 +72,6 @@ constructor(
   @RequirePermission(AppPermissions.ReadBooking)
   @Get()
   public async findAll(@Response() res, @Query() options: PaginateOptions) {
-    console.log('llegó a buscar reservas')
     const { page, offset, search } = options;
 
     const bookings = await this._service.paginate({
@@ -81,7 +80,6 @@ constructor(
       order: { idBooking: 'DESC' },
       relations: ['user', 'parking'],
     });
-    console.log('bookings', bookings)
     return res.status(HttpStatus.OK).json(bookings);
   }
 
