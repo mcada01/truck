@@ -62,4 +62,10 @@ export class User extends BaseEntity {
 
   @OneToMany(() => UserDocument, (userDocument) => userDocument.user)
   usersDocuments: UserDocument[];
+
+  // Keeps the password hash out of every JSON response
+  toJSON() {
+    const { password, ...user } = this;
+    return user;
+  }
 }
