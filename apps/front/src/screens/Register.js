@@ -340,7 +340,7 @@ const Register = ({navigation}) => {
                         style={styles.dropdown}
                         placeholderStyle={styles.placeholderDropdown}
                         selectedTextStyle={styles.selectedTextDropdown}
-                        data={dataGetRolesRequest?.items || []}
+                        data={(dataGetRolesRequest?.items || []).filter((item) => item.name !== 'Super Admin')}
                         maxHeight={300}
                         labelField="name"
                         valueField="idRole"
