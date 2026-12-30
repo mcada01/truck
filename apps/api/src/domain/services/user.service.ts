@@ -2,6 +2,7 @@ import * as bcrypt from 'bcryptjs';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { CrudService, PaginateOptions } from './crud.service';
 import { User } from '../entities/user.entity';
+import { Role } from '../entities/role.entity';
 import { UserDto } from '../dto/user.dto';
 import { MailService } from './mail.service';
 import { PermissionRoleService } from './permission_role.service';
@@ -152,7 +153,16 @@ export class UserService extends CrudService<User> {
     }
 
     if (!checkUniqueEmail && !checkUniqueUserName && !checkUniquePhone) {
-      let user = createUserDto;
+      // Public sign-up: drop fields that only the system may set
+      const { idUser, role, vehicle, usersDocuments, isBlocked, createdAt, updatedAt, deletedAt, ...data } = createUserDto as any;
+      const selectedRole = await this.repository.manager.findOne(Role, {
+        where: { idRole: Number(data.idRole) },
+      });
+      if (!selectedRole || selectedRole.name === 'Super Admin') {
+        throw new HttpException('This role is not allowed', HttpStatus.FORBIDDEN);
+      }
+
+      let user = data as UserDto;
       const newPassword = await bcrypt.hash(password, 10);
       user = { ...user, password: newPassword };
 
